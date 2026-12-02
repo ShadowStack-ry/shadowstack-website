@@ -35,3 +35,9 @@ Placeholder content lives in `src/lib/` (`site.ts`, `gallery-data.ts`, `testimon
 
 - A Sanity CMS integration is planned but **not yet wired up**.
 - The "Explore Events" CTA links to the ShadowStack [Luma](https://lu.ma/shadowstack) calendar.
+
+## /4-orgs — workshops for organizations
+
+Sales page for the paid vibe coding (Lovable) workshops: `src/app/4-orgs/page.tsx`, sections in `src/components/orgs/`, all editable content (prices, included items, references, open slots) in `src/lib/orgs.ts`.
+
+The booking/call form posts to `src/app/api/4-orgs/lead/route.ts`, which writes to Attio: upserts the company (by email domain) and the person (by email), sets new people to Outreach stage "In conversation", and adds a note with the request. Set `ATTIO_API_KEY` in Vercel (scopes: records read/write, notes read/write). The page is excluded from the coming-soon rewrite in `src/proxy.ts`.

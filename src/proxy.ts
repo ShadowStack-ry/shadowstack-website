@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // everything except Next internals, the studio, the placeholder itself,
-    // and static files (anything with an extension, e.g. favicon.ico)
-    "/((?!_next/|studio|coming-soon|.*\\..*).*)",
+    // the /4-orgs sales page and its API, and static files (anything with an extension, e.g. favicon.ico)
+    "/((?!_next/|studio|coming-soon|4-orgs|api/4-orgs|.*\\..*).*)",
   ],
 };
