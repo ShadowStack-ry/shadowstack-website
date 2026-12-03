@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatEur, pricing, seriesSaving, seriesTotal } from "@/lib/landing/pricing";
 
@@ -71,9 +70,6 @@ export function PricingCard({ included }: { included: string[] }) {
           ))}
         </ul>
 
-        <Button asChild className="mt-8 w-full">
-          <a href="#book">Request a workshop</a>
-        </Button>
       </div>
     </div>
   );

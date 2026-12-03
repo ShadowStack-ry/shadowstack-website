@@ -59,7 +59,7 @@ export const entrepreneurs: LandingPage = {
     ],
   },
   included: [
-    "90-minute hands-on workshop, on-site",
+    "90-minute hands-on workshop, on-site or online",
     "Examples from your entrepreneurs' businesses",
     "Step-by-step handout",
     "Prompts and resources afterwards",
