@@ -36,8 +36,10 @@ Placeholder content lives in `src/lib/` (`site.ts`, `gallery-data.ts`, `testimon
 - A Sanity CMS integration is planned but **not yet wired up**.
 - The "Explore Events" CTA links to the ShadowStack [Luma](https://lu.ma/shadowstack) calendar.
 
-## /4-orgs — workshops for organizations
+## Audience landing pages
 
-Sales page for the paid vibe coding (Lovable) workshops: `src/app/4-orgs/page.tsx`, sections in `src/components/orgs/`, all editable content (prices, included items, use cases, agenda) in `src/lib/orgs.ts`.
+Paid workshop pages tailored to one audience, e.g. `/vibe-coding-for-entrepreneurs`. Shared sections are in `src/components/landing/`; each audience is one content file in `src/lib/landing/` (copy `entrepreneurs.ts`, then add `src/app/vibe-coding-for-<audience>/page.tsx`). Prices are in `src/lib/landing/pricing.ts`. Any route starting with `/vibe-coding-for-` bypasses the coming-soon rewrite in `src/proxy.ts`.
 
-The booking/call form posts to `src/app/api/4-orgs/lead/route.ts`, which writes to Attio: upserts the company (by email domain) and the person (by email), sets new people to Outreach stage "In conversation", and adds a note with the request. It also emails a notification to us via [Resend](https://resend.com), with Reply-To set to the lead. Vercel env vars: `ATTIO_API_KEY` (object configuration read, records and notes read-write), `RESEND_API_KEY`, optional `LEAD_NOTIFY_TO` (default andrei@shadowstack.sh) and `LEAD_NOTIFY_FROM` (default leads@shadowstack.sh; the domain must be verified in Resend). Optional `SLACK_WEBHOOK_URL` (Slack incoming webhook) posts each lead to a channel. The request succeeds if any channel works. The page is excluded from the coming-soon rewrite in `src/proxy.ts`.
+The booking form posts to `src/app/api/lead/route.ts`, which saves the lead to Attio (company by email domain, person by email, Outreach stage "In conversation" for new people, a note with the request), emails a notification via [Resend](https://resend.com) with Reply-To set to the lead, and posts to Slack. The request succeeds if any channel works.
+
+Vercel env vars: `ATTIO_API_KEY` (object configuration read, records and notes read-write), `RESEND_API_KEY`, optional `SLACK_WEBHOOK_URL`, `LEAD_NOTIFY_TO` (default andrei@shadowstack.sh), `LEAD_NOTIFY_FROM` (default leads@shadowstack.sh; domain must be verified in Resend).

@@ -1,4 +1,5 @@
-// Receives /4-orgs booking and call requests and records them in Attio:
+// Receives booking and call requests from the audience landing pages
+// (src/lib/landing) and records them in Attio:
 //   1. company (matched by email domain, skipped for free-mail domains)
 //   2. person (matched by email), linked to the company
 //      — new people start at Outreach stage "In conversation"
@@ -24,13 +25,11 @@ type Lead = {
   email: string;
   organization: string;
   role?: string;
-  audience?: string;
-  package?: string;
-  participants?: string;
-  language?: string;
   message?: string;
   requestType: "workshop" | "call";
-  slot?: string; // preferred dates, free text
+  source: string; // landing page slug
+  audience: string; // e.g. "Entrepreneurs"
+  details: [string, string][]; // audience-specific form fields
   website?: string; // honeypot
 };
 
@@ -65,13 +64,17 @@ export async function POST(request: Request) {
     email: str(raw.email, 200).toLowerCase(),
     organization: str(raw.organization, 160),
     role: str(raw.role, 120),
-    audience: str(raw.audience, 80),
-    package: str(raw.package, 80),
-    participants: str(raw.participants, 10),
-    language: str(raw.language, 20),
     message: str(raw.message, 3000),
     requestType: raw.requestType === "call" ? "call" : "workshop",
-    slot: str(raw.slot, 300),
+    source: str(raw.source, 80).replace(/[^a-z0-9-]/g, ""),
+    audience: str(raw.audience, 60),
+    details:
+      raw.details && typeof raw.details === "object"
+        ? Object.entries(raw.details as Record<string, unknown>)
+            .slice(0, 12)
+            .map(([k, v]) => [str(k, 60), str(v, 300)] as [string, string])
+            .filter(([k, v]) => k && v)
+        : [],
     website: str(raw.website, 200),
   };
 
@@ -89,7 +92,7 @@ export async function POST(request: Request) {
   const emailOn = Boolean(process.env.RESEND_API_KEY);
   const slackOn = Boolean(process.env.SLACK_WEBHOOK_URL);
   if (!attioOn && !emailOn && !slackOn) {
-    console.error("[4-orgs/lead] no channel configured (Attio, Resend, Slack)", lead);
+    console.error("[lead] no channel configured (Attio, Resend, Slack)", lead);
     return Response.json(
       { error: "Booking is temporarily unavailable." },
       { status: 503 },
@@ -103,7 +106,7 @@ export async function POST(request: Request) {
     try {
       attioResult = { personId: await saveToAttio(lead) };
     } catch (err) {
-      console.error("[4-orgs/lead] Attio", err);
+      console.error("[lead] Attio", err);
       attioResult = { error: err instanceof Error ? err.message : String(err) };
     }
   }
@@ -112,13 +115,13 @@ export async function POST(request: Request) {
     emailOn
       ? sendLeadEmail(lead, attioResult).then(
           () => true,
-          (err) => (console.error("[4-orgs/lead] email", err), false),
+          (err) => (console.error("[lead] email", err), false),
         )
       : false,
     slackOn
       ? sendLeadSlack(lead, attioResult).then(
           () => true,
-          (err) => (console.error("[4-orgs/lead] slack", err), false),
+          (err) => (console.error("[lead] slack", err), false),
         )
       : false,
   ]);
@@ -133,24 +136,25 @@ export async function POST(request: Request) {
   return Response.json({ ok: true });
 }
 
+function pageUrl(lead: Lead) {
+  return `shadowstack.sh/${lead.source || "unknown-page"}`;
+}
+
 function requestTitle(lead: Lead) {
   return lead.requestType === "call"
     ? `Call request — ${lead.organization}`
-    : `Workshop request — ${lead.organization}`;
+    : `Workshop request — ${lead.organization}${lead.audience ? ` (${lead.audience})` : ""}`;
 }
 
 function requestLines(lead: Lead) {
   return [
     `Request: ${lead.requestType === "call" ? "Book a call" : "Book a workshop"}`,
-    lead.slot && `Preferred dates: ${lead.slot}`,
     `Name: ${lead.name}`,
     `Email: ${lead.email}`,
     `Organization: ${lead.organization}`,
     lead.role && `Role: ${lead.role}`,
     lead.audience && `Audience: ${lead.audience}`,
-    lead.package && `Package: ${lead.package}`,
-    lead.participants && `Participants: ${lead.participants}`,
-    lead.language && `Language: ${lead.language}`,
+    ...lead.details.map(([k, v]) => `${k}: ${v}`),
     lead.message && `\nMessage:\n${lead.message}`,
   ].filter(Boolean) as string[];
 }
@@ -203,9 +207,9 @@ async function saveToAttio(lead: Lead): Promise<string> {
       data: {
         parent_object: "people",
         parent_record_id: personId,
-        title: `${requestTitle(lead)} (shadowstack.sh/4-orgs)`,
+        title: `${requestTitle(lead)} (${pageUrl(lead)})`,
         format: "plaintext",
-        content: [...requestLines(lead), "\nSource: shadowstack.sh/4-orgs"].join("\n"),
+        content: [...requestLines(lead), `\nSource: ${pageUrl(lead)}`].join("\n"),
       },
     }),
   });
@@ -259,7 +263,7 @@ async function sendLeadSlack(lead: Lead, attioResult: AttioResult) {
   blocks.push({
     type: "context",
     elements: [
-      { type: "mrkdwn", text: `${crm} · <mailto:${esc(lead.email)}|Reply by email> · shadowstack.sh/4-orgs` },
+      { type: "mrkdwn", text: `${crm} · <mailto:${esc(lead.email)}|Reply by email> · ${pageUrl(lead)}` },
     ],
   });
 
