@@ -4,10 +4,12 @@
 //      — new people start at Outreach stage "In conversation"
 //   3. a note on the person with the full request
 //   4. an email notification to us (see sendLeadEmail)
+//   5. a Slack message (see sendLeadSlack)
 //
 // Env: ATTIO_API_KEY — Attio access token: object configuration read,
 //      records and notes read-write. RESEND_API_KEY etc. — see sendLeadEmail.
-// The request succeeds if at least one of Attio or email worked.
+// SLACK_WEBHOOK_URL — see sendLeadSlack.
+// The request succeeds if at least one channel worked.
 
 const ATTIO = "https://api.attio.com/v2";
 
@@ -88,8 +90,9 @@ export async function POST(request: Request) {
 
   const attioOn = Boolean(process.env.ATTIO_API_KEY);
   const emailOn = Boolean(process.env.RESEND_API_KEY);
-  if (!attioOn && !emailOn) {
-    console.error("[4-orgs/lead] neither ATTIO_API_KEY nor RESEND_API_KEY is set", lead);
+  const slackOn = Boolean(process.env.SLACK_WEBHOOK_URL);
+  if (!attioOn && !emailOn && !slackOn) {
+    console.error("[4-orgs/lead] no channel configured (Attio, Resend, Slack)", lead);
     return Response.json(
       { error: "Booking is temporarily unavailable." },
       { status: 503 },
@@ -98,7 +101,7 @@ export async function POST(request: Request) {
 
   // Attio first, so the email can link to the record — but a failure in one
   // channel never blocks the other.
-  let attioResult: { personId: string } | { error: string } | null = null;
+  let attioResult: AttioResult = null;
   if (attioOn) {
     try {
       attioResult = { personId: await saveToAttio(lead) };
@@ -108,18 +111,23 @@ export async function POST(request: Request) {
     }
   }
 
-  let emailSent = false;
-  if (emailOn) {
-    try {
-      await sendLeadEmail(lead, attioResult);
-      emailSent = true;
-    } catch (err) {
-      console.error("[4-orgs/lead] email", err);
-    }
-  }
+  const [emailSent, slackSent] = await Promise.all([
+    emailOn
+      ? sendLeadEmail(lead, attioResult).then(
+          () => true,
+          (err) => (console.error("[4-orgs/lead] email", err), false),
+        )
+      : false,
+    slackOn
+      ? sendLeadSlack(lead, attioResult).then(
+          () => true,
+          (err) => (console.error("[4-orgs/lead] slack", err), false),
+        )
+      : false,
+  ]);
 
   const attioSaved = attioResult !== null && "personId" in attioResult;
-  if (!attioSaved && !emailSent) {
+  if (!attioSaved && !emailSent && !slackSent) {
     return Response.json(
       { error: "We couldn't save your request." },
       { status: 502 },
@@ -208,15 +216,70 @@ async function saveToAttio(lead: Lead): Promise<string> {
   return personId;
 }
 
+type AttioResult = { personId: string } | { error: string } | null;
+
+function attioUrl(personId: string) {
+  return `https://app.attio.com/${process.env.ATTIO_WORKSPACE_SLUG ?? "shadowstack"}/person/${personId}/overview`;
+}
+
+function attioLine(r: AttioResult) {
+  if (r === null) return "Attio: not configured";
+  if ("personId" in r) return `Attio: ${attioUrl(r.personId)}`;
+  return `Attio: FAILED to save — add this lead by hand.\n${r.error.slice(0, 300)}`;
+}
+
+// Lead notification in Slack via an incoming webhook.
+// Env: SLACK_WEBHOOK_URL — https://hooks.slack.com/services/...
+async function sendLeadSlack(lead: Lead, attioResult: AttioResult) {
+  // Slack mrkdwn: escape &, <, > in user input
+  const esc = (t: string) =>
+    t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fields = requestLines(lead)
+    .filter((l) => !l.startsWith("\nMessage"))
+    .map((l) => {
+      const [k, ...v] = l.split(": ");
+      return { type: "mrkdwn", text: `*${esc(k)}*\n${esc(v.join(": "))}` };
+    })
+    .slice(0, 10); // Slack allows max 10 fields per section
+
+  const crm =
+    attioResult !== null && "personId" in attioResult
+      ? `<${attioUrl(attioResult.personId)}|Open in Attio>`
+      : esc(attioLine(attioResult));
+
+  const blocks: unknown[] = [
+    {
+      type: "header",
+      text: { type: "plain_text", text: `New lead: ${requestTitle(lead)}`.slice(0, 150) },
+    },
+    { type: "section", fields },
+  ];
+  if (lead.message)
+    blocks.push({
+      type: "section",
+      text: { type: "mrkdwn", text: `*Message*\n${esc(lead.message).slice(0, 2900)}` },
+    });
+  blocks.push({
+    type: "context",
+    elements: [
+      { type: "mrkdwn", text: `${crm} · <mailto:${esc(lead.email)}|Reply by email> · shadowstack.sh/4-orgs` },
+    ],
+  });
+
+  const res = await fetch(process.env.SLACK_WEBHOOK_URL!, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: `New lead: ${requestTitle(lead)}`, blocks }),
+  });
+  if (!res.ok) throw new Error(`Slack → ${res.status}: ${await res.text()}`);
+}
+
 // Lead notification via Resend (https://resend.com).
 // Env: RESEND_API_KEY (required for email)
 //      LEAD_NOTIFY_TO   (default andrei@shadowstack.sh; comma-separate several)
 //      LEAD_NOTIFY_FROM (default "ShadowStack website <leads@shadowstack.sh>";
 //                        the domain must be verified in Resend)
-async function sendLeadEmail(
-  lead: Lead,
-  attioResult: { personId: string } | { error: string } | null,
-) {
+async function sendLeadEmail(lead: Lead, attioResult: AttioResult) {
   const to = (process.env.LEAD_NOTIFY_TO ?? "andrei@shadowstack.sh")
     .split(",")
     .map((s) => s.trim())
@@ -224,11 +287,7 @@ async function sendLeadEmail(
   const from =
     process.env.LEAD_NOTIFY_FROM ?? "ShadowStack website <leads@shadowstack.sh>";
 
-  let crmLine: string;
-  if (attioResult === null) crmLine = "Attio: not configured";
-  else if ("personId" in attioResult)
-    crmLine = `Attio: https://app.attio.com/${process.env.ATTIO_WORKSPACE_SLUG ?? "shadowstack"}/person/${attioResult.personId}/overview`;
-  else crmLine = `Attio: FAILED to save — add this lead by hand.\n${attioResult.error.slice(0, 300)}`;
+  const crmLine = attioLine(attioResult);
 
   const text = [
     ...requestLines(lead),
