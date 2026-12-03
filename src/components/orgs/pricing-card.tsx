@@ -27,7 +27,7 @@ export function PricingCard() {
           </span>
           <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block size-1.5 animate-pulse bg-primary" />
-            Booking 2027
+            Booking now
           </span>
         </div>
 
@@ -92,7 +92,7 @@ export function PricingCard() {
           </ul>
 
           <Button asChild className="mt-8 w-full">
-            <a href="#availability">Pick a date</a>
+            <a href="#book">Request a workshop</a>
           </Button>
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
             At your premises. Outside Joensuu, travel by train is added.

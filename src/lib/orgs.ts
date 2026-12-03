@@ -13,7 +13,6 @@ export const orgs = {
   included: [
     "90-minute hands-on workshop, on-site",
     "Examples built around your field and audience",
-    "Lovable Pro access for every participant",
     "Printed step-by-step handout",
     "Resource page with prompts and recordings after the workshop",
     "Best-practices guide for building safely with AI",
@@ -85,74 +84,4 @@ export const agenda = [
     title: "Publish and next steps",
     body: "Everyone publishes a live link. We share what to learn next and how to keep going.",
   },
-];
-
-export const stats = [
-  { value: "14", label: "events run since 2025" },
-  { value: "179", label: "check-ins across workshops and hackathons" },
-  { value: "4.7/5", label: "average rating, 31 reviews on Luma" },
-];
-
-export type Reference = {
-  client: string;
-  what: string;
-  when: string;
-};
-
-// Past work. Use only names we have permission to show.
-export const references: Reference[] = [
-  {
-    client: "PhD researchers in the humanities",
-    what: "Live vibe-coding workshop with examples built around their research.",
-    when: "Nov 2026",
-  },
-  {
-    client: "Polku",
-    what: "Vibe-coding workshop for students: from idea to a published web app.",
-    when: "2026",
-  },
-  {
-    client: "Sohjo Hacks 2026",
-    what: "30-hour international hackathon in Joensuu, 55 registered builders.",
-    when: "Mar 2026",
-  },
-  {
-    client: "ShadowStack community workshops",
-    what: "12 open workshops over two seasons for people getting into IT.",
-    when: "2025–2026",
-  },
-];
-
-// Real feedback from Luma. Shown by initial only.
-export const quotes = [
-  { quote: "A low-threshold event with super friendly and helpful organizers!", by: "R." },
-  { quote: "I love this initiative. Community oriented. Informative. Inspiring.", by: "J." },
-  { quote: "Very impressive and useful event!", by: "E." },
-  { quote: "It was very good. I got to know a lot of new things.", by: "B." },
-];
-
-export type Slot = {
-  date: string; // YYYY-MM-DD
-  times: string[]; // start times, local Helsinki time
-  booked?: string[]; // start times already taken
-};
-
-// Open workshop slots. Workshops start at 15:00 or later.
-// Edit this list to change what the calendar shows.
-export const availability: Slot[] = [
-  { date: "2026-12-09", times: ["15:00", "16:30"], booked: ["15:00"] },
-  { date: "2026-12-10", times: ["15:00"] },
-  { date: "2026-12-16", times: ["15:00", "16:30"] },
-  { date: "2027-01-13", times: ["15:00", "16:30"] },
-  { date: "2027-01-14", times: ["15:00"] },
-  { date: "2027-01-20", times: ["15:00", "16:30"] },
-  { date: "2027-01-21", times: ["16:00"] },
-  { date: "2027-01-27", times: ["15:00", "16:30"] },
-  { date: "2027-01-28", times: ["15:00"] },
-  { date: "2027-02-03", times: ["15:00", "16:30"] },
-  { date: "2027-02-04", times: ["15:00"] },
-  { date: "2027-02-10", times: ["15:00", "16:30"] },
-  { date: "2027-02-11", times: ["16:00"] },
-  { date: "2027-02-17", times: ["15:00", "16:30"] },
-  { date: "2027-02-24", times: ["15:00"] },
 ];

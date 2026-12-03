@@ -43,9 +43,9 @@ export function OrgsHero() {
 
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <a href="#availability">
+              <a href="#book">
                 <CalendarDays />
-                See availability
+                Book a workshop
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">

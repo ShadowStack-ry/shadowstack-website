@@ -30,7 +30,7 @@ type Lead = {
   language?: string;
   message?: string;
   requestType: "workshop" | "call";
-  slot?: string;
+  slot?: string; // preferred dates, free text
   website?: string; // honeypot
 };
 
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     language: str(raw.language, 20),
     message: str(raw.message, 3000),
     requestType: raw.requestType === "call" ? "call" : "workshop",
-    slot: str(raw.slot, 40),
+    slot: str(raw.slot, 300),
     website: str(raw.website, 200),
   };
 
@@ -83,9 +83,6 @@ export async function POST(request: Request) {
       { error: "Please fill in your name, organization and a valid email." },
       { status: 400 },
     );
-  }
-  if (lead.requestType === "workshop" && !lead.slot) {
-    return Response.json({ error: "Please pick a date and time." }, { status: 400 });
   }
 
   const attioOn = Boolean(process.env.ATTIO_API_KEY);
@@ -139,13 +136,13 @@ export async function POST(request: Request) {
 function requestTitle(lead: Lead) {
   return lead.requestType === "call"
     ? `Call request — ${lead.organization}`
-    : `Workshop request ${lead.slot} — ${lead.organization}`;
+    : `Workshop request — ${lead.organization}`;
 }
 
 function requestLines(lead: Lead) {
   return [
     `Request: ${lead.requestType === "call" ? "Book a call" : "Book a workshop"}`,
-    lead.slot && `Slot: ${lead.slot} (Helsinki time)`,
+    lead.slot && `Preferred dates: ${lead.slot}`,
     `Name: ${lead.name}`,
     `Email: ${lead.email}`,
     `Organization: ${lead.organization}`,

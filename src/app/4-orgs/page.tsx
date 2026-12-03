@@ -3,7 +3,6 @@ import { OrgsHeader } from "@/components/orgs/orgs-header";
 import { OrgsHero } from "@/components/orgs/orgs-hero";
 import { Problem } from "@/components/orgs/problem";
 import { Solution } from "@/components/orgs/solution";
-import { References } from "@/components/orgs/references";
 import { Booking } from "@/components/orgs/booking";
 import { OrgsFooter } from "@/components/orgs/orgs-footer";
 
@@ -30,7 +29,6 @@ export default function OrgsPage() {
         <OrgsHero />
         <Problem />
         <Solution />
-        <References />
         <Booking />
       </main>
       <OrgsFooter />

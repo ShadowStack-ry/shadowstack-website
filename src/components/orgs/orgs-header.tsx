@@ -4,8 +4,7 @@ import { site } from "@/lib/site";
 const links = [
   { label: "Who it's for", href: "#problem" },
   { label: "Workshop", href: "#workshop" },
-  { label: "References", href: "#references" },
-  { label: "Availability", href: "#availability" },
+  { label: "Book", href: "#book" },
 ];
 
 export function OrgsHeader() {
@@ -36,7 +35,7 @@ export function OrgsHeader() {
         </nav>
 
         <Button asChild size="sm">
-          <a href="#availability">See availability</a>
+          <a href="#book">Book a workshop</a>
         </Button>
       </div>
     </header>
