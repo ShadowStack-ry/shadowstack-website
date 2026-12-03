@@ -1,6 +1,6 @@
 // Receives booking and call requests from the audience landing pages
 // (src/lib/landing) and records them in Attio:
-//   1. company (matched by email domain, skipped for free-mail domains)
+//   1. company (matched by email domain; for free-mail addresses by name)
 //   2. person (matched by email), linked to the company
 //      — new people start at Outreach stage "In conversation"
 //   3. a note on the person with the full request
@@ -160,7 +160,8 @@ function requestLines(lead: Lead) {
 }
 
 async function saveToAttio(lead: Lead): Promise<string> {
-  // 1. company
+  // 1. company — matched by email domain for work addresses, otherwise by
+  //    the organization name from the form (created if it doesn't exist).
   const domain = lead.email.split("@")[1];
   let companyId: string | undefined;
   if (domain && !FREE_MAIL.has(domain)) {
@@ -174,6 +175,19 @@ async function saveToAttio(lead: Lead): Promise<string> {
       },
     );
     companyId = company.data.id.record_id;
+  } else {
+    const found = await attio("/objects/companies/records/query", {
+      method: "POST",
+      body: JSON.stringify({ filter: { name: { $eq: lead.organization } }, limit: 1 }),
+    });
+    companyId = found.data[0]?.id.record_id;
+    if (!companyId) {
+      const created = await attio("/objects/companies/records", {
+        method: "POST",
+        body: JSON.stringify({ data: { values: { name: lead.organization } } }),
+      });
+      companyId = created.data.id.record_id;
+    }
   }
 
   // 2. person — only set the pipeline stage for people we don't know yet,
