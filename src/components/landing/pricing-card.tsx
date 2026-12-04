@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatEur, pricing, seriesSaving, seriesTotal } from "@/lib/landing/pricing";
+import { formatEur, seriesTotals } from "@/lib/landing/pricing";
+import type { SegmentPricing } from "@/sanity/lib/queries";
 
 type Plan = "single" | "series";
 
-export function PricingCard({ included }: { included: string[] }) {
+export function PricingCard({ pricing }: { pricing: SegmentPricing }) {
   const [plan, setPlan] = useState<Plan>("single");
+  const series = seriesTotals(pricing);
 
   return (
     <div className="relative">
@@ -21,8 +23,8 @@ export function PricingCard({ included }: { included: string[] }) {
         >
           {(
             [
-              ["single", "1 workshop"],
-              ["series", `Series of ${pricing.seriesCount}`],
+              ["single", pricing.singleLabel],
+              ["series", pricing.seriesLabel],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -44,25 +46,27 @@ export function PricingCard({ included }: { included: string[] }) {
 
         <div className="mt-7 flex items-end gap-2">
           <span className="text-5xl font-semibold tracking-tight sm:text-6xl">
-            {formatEur(plan === "single" ? pricing.single : pricing.seriesPerWorkshop)}
+            {formatEur(plan === "single" ? pricing.singlePrice : pricing.seriesPricePerWorkshop)}
           </span>
           <span className="pb-2 text-sm text-muted-foreground">
-            / workshop {pricing.vatNote}
+            {[pricing.priceUnit, pricing.vatNote].filter(Boolean).join(" ")}
           </span>
         </div>
         <p className="mt-2 h-5 text-sm text-muted-foreground">
           {plan === "series" ? (
             <>
-              {formatEur(seriesTotal)} in total ·{" "}
-              <span className="text-primary">save {formatEur(seriesSaving)}</span>
+              {formatEur(series.total)} {pricing.seriesTotalLabel} ·{" "}
+              <span className="text-primary">
+                {pricing.seriesSavingLabel} {formatEur(series.saving)}
+              </span>
             </>
           ) : (
-            "Save with a series of three."
+            pricing.singleNote
           )}
         </p>
 
         <ul className="mt-7 space-y-3 border-t border-border pt-6">
-          {included.map((item) => (
+          {(pricing.included ?? []).map((item) => (
             <li key={item} className="flex gap-3 text-sm">
               <Check className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>{item}</span>

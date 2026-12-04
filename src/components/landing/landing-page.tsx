@@ -1,37 +1,24 @@
-import type { Metadata } from "next";
 import { LandingHeader } from "./header";
 import { LandingHero } from "./hero";
 import { LandingProblem } from "./problem";
 import { LandingWorkshop } from "./workshop";
 import { LandingBooking } from "./booking";
 import { LandingFooter } from "./footer";
-import type { LandingPage } from "@/lib/landing/types";
+import type { SegmentPage } from "@/sanity/lib/queries";
 
-export function landingMetadata(page: LandingPage): Metadata {
-  return {
-    title: page.meta.title,
-    description: page.meta.description,
-    alternates: { canonical: `/${page.slug}` },
-    openGraph: {
-      title: page.meta.title,
-      description: page.meta.description,
-      type: "website",
-      url: `/${page.slug}`,
-    },
-  };
-}
-
-export function Landing({ page }: { page: LandingPage }) {
+// The segment page template: every section reads its copy from the page's
+// Sanity document.
+export function Landing({ page }: { page: SegmentPage }) {
   return (
     <>
-      <LandingHeader />
+      <LandingHeader nav={page.navigation} />
       <main>
         <LandingHero page={page} />
         <LandingProblem page={page} />
         <LandingWorkshop page={page} />
         <LandingBooking page={page} />
       </main>
-      <LandingFooter />
+      <LandingFooter contactEmail={page.contactEmail} footer={page.footer} />
     </>
   );
 }
