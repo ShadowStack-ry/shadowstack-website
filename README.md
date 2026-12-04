@@ -38,10 +38,12 @@ Placeholder content lives in `src/lib/` (`site.ts`, `gallery-data.ts`, `testimon
 
 ## Segment pages (Sanity)
 
-Paid workshop pages, one per customer segment, e.g. `/vibe-coding-for-entrepreneurs`. All copy (headlines, button labels, prices, the booking form's questions, header and footer text) lives in Sanity under **Segment pages** in the Studio (`/studio`). Edits show on the site within a minute.
+Paid workshop pages, one per customer segment and language, e.g. `/vibe-coding-for-entrepreneurs` and its Finnish version `/fi/vibe-coding-yrittajille`. All copy (headlines, button labels, prices, the client quote, the FAQ, the booking form's questions, header and footer text) lives in Sanity under **Segment pages** in the Studio (`/studio`). Edits show on the site within a minute.
 
-- **New segment** (e.g. researchers): in the Studio, open an existing segment page and choose *Duplicate*, or create a new one (it starts with the shared button texts, prices and form labels filled in). Set the customer segment and URL, rewrite the copy, publish. The URL must start with `vibe-coding-for-`; that prefix also lets the page past the coming-soon rewrite in `src/proxy.ts`.
-- **Code**: schema in `src/sanity/schemaTypes/segmentPage.ts`, query and types in `src/sanity/lib/queries.ts`, route in `src/app/[slug]/page.tsx`, sections in `src/components/landing/`.
+- **New segment** (e.g. researchers): in the Studio, open an existing segment page and choose *Duplicate*, or create a new one (it starts with the shared button texts, prices and form labels filled in). Set the customer segment, language and URL, rewrite the copy, publish. URLs start with `vibe-coding-`; that prefix also lets the page past the coming-soon rewrite in `src/proxy.ts`.
+- **Translations**: one document per language. Set *Language* to Suomi and *Translation of* to the English page. The two are then linked with `hreflang` tags, in the sitemap, and by the EN/FI switch in the header. Keep *Customer segment* in English so lead notifications stay consistent.
+- **Search and AI answers**: each page outputs JSON-LD (organization, the workshop as a service with its prices, the FAQ), canonical and `hreflang` links. `/sitemap.xml` lists the segment pages; `/robots.txt` allows all crawlers, AI search bots included, except `/studio` and `/api`. Start every FAQ answer with a sentence that answers the question on its own.
+- **Code**: schema in `src/sanity/schemaTypes/segmentPage.ts`, query and types in `src/sanity/lib/queries.ts`, routes in `src/app/[slug]/page.tsx` (English) and `src/app/fi/[slug]/page.tsx` (Finnish) sharing `src/lib/landing/segment-route.ts`, sections in `src/components/landing/`.
 
 The booking form posts to `src/app/api/lead/route.ts`, which saves the lead to Attio (company by email domain, or by name for free-mail addresses; person by email; Outreach stage "In conversation" for new people, a note with the request), emails a notification via [Resend](https://resend.com) with Reply-To set to the lead, and posts to Slack. The request succeeds if any channel works.
 

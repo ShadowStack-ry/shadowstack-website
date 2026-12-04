@@ -10,7 +10,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // everything except Next internals, the studio, the placeholder itself,
-    // the segment pages (/vibe-coding-for-*) and their API, and static files (anything with an extension, e.g. favicon.ico)
-    "/((?!_next/|studio|coming-soon|vibe-coding-for-|api/lead|.*\\..*).*)",
+    // the segment pages (/vibe-coding-*, /fi/vibe-coding-*) and their API, and
+    // static files (anything with an extension, e.g. favicon.ico, robots.txt, sitemap.xml)
+    "/((?!_next/|studio|coming-soon|vibe-coding-|fi/vibe-coding-|api/lead|.*\\..*).*)",
   ],
 };

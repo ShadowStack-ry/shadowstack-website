@@ -4,11 +4,17 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatEur, seriesTotals } from "@/lib/landing/pricing";
-import type { SegmentPricing } from "@/sanity/lib/queries";
+import type { SegmentLanguage, SegmentPricing } from "@/sanity/lib/queries";
 
 type Plan = "single" | "series";
 
-export function PricingCard({ pricing }: { pricing: SegmentPricing }) {
+export function PricingCard({
+  pricing,
+  language,
+}: {
+  pricing: SegmentPricing;
+  language: SegmentLanguage;
+}) {
   const [plan, setPlan] = useState<Plan>("single");
   const series = seriesTotals(pricing);
 
@@ -46,7 +52,10 @@ export function PricingCard({ pricing }: { pricing: SegmentPricing }) {
 
         <div className="mt-7 flex items-end gap-2">
           <span className="text-5xl font-semibold tracking-tight sm:text-6xl">
-            {formatEur(plan === "single" ? pricing.singlePrice : pricing.seriesPricePerWorkshop)}
+            {formatEur(
+              plan === "single" ? pricing.singlePrice : pricing.seriesPricePerWorkshop,
+              language,
+            )}
           </span>
           <span className="pb-2 text-sm text-muted-foreground">
             {[pricing.priceUnit, pricing.vatNote].filter(Boolean).join(" ")}
@@ -55,9 +64,9 @@ export function PricingCard({ pricing }: { pricing: SegmentPricing }) {
         <p className="mt-2 h-5 text-sm text-muted-foreground">
           {plan === "series" ? (
             <>
-              {formatEur(series.total)} {pricing.seriesTotalLabel} ·{" "}
+              {formatEur(series.total, language)} {pricing.seriesTotalLabel} ·{" "}
               <span className="text-primary">
-                {pricing.seriesSavingLabel} {formatEur(series.saving)}
+                {pricing.seriesSavingLabel} {formatEur(series.saving, language)}
               </span>
             </>
           ) : (

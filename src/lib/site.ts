@@ -1,6 +1,7 @@
 // Central site configuration. Placeholder values — safe to rewrite.
 export const site = {
   name: "ShadowStack",
+  url: "https://shadowstack.sh",
   tagline: "Joensuu's clan of AI natives",
   lumaUrl: "https://lu.ma/shadowstack",
   email: "hello@shadowstack.sh",

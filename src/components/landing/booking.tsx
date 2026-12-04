@@ -5,6 +5,7 @@ import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatEur, seriesTotals } from "@/lib/landing/pricing";
+import { segmentPath } from "@/lib/landing/paths";
 import type { BookingQuestion, SegmentPage } from "@/sanity/lib/queries";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -16,7 +17,6 @@ const labelClass = "text-sm text-muted-foreground";
 export function LandingBooking({ page }: { page: SegmentPage }) {
   const { booking: form, pricing, contactEmail } = page;
   const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,7 +29,6 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
       else core[k] = v;
     }
     setStatus("sending");
-    setError("");
     try {
       const res = await fetch("/api/lead", {
         method: "POST",
@@ -38,17 +37,15 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
           ...core,
           details,
           requestType: "workshop",
-          source: page.slug,
+          // Page path without the leading slash, e.g. fi/vibe-coding-yrittajille.
+          source: segmentPath(page.language, page.slug).slice(1),
           audience: page.segment,
         }),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? "Something went wrong.");
-      }
+      if (!res.ok) throw new Error(`Lead API → ${res.status}`);
       setStatus("sent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      console.error("[booking]", err);
       setStatus("error");
     }
   }
@@ -98,8 +95,8 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
                     label={form.packageLabel}
                     name={`detail:${form.packageLabel}`}
                     options={[
-                      `${pricing.singleLabel} · ${formatEur(pricing.singlePrice)}`,
-                      `${pricing.seriesLabel} · ${formatEur(seriesTotals(pricing).total)}`,
+                      `${pricing.singleLabel} · ${formatEur(pricing.singlePrice, page.language)}`,
+                      `${pricing.seriesLabel} · ${formatEur(seriesTotals(pricing).total, page.language)}`,
                     ]}
                   />
                   {(form.fields ?? []).map((f) => (
@@ -123,7 +120,7 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
 
               {status === "error" && (
                 <p className="text-sm text-destructive">
-                  {error} {form.errorPrompt}{" "}
+                  {form.errorMessage} {form.errorPrompt}{" "}
                   <a className="underline" href={`mailto:${contactEmail}`}>
                     {contactEmail}
                   </a>
