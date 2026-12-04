@@ -53,8 +53,11 @@ export const TYPE_LABELS: Record<PostType, string> = {
 };
 
 // ── Segment pages ─────────────────────────────────────────────────────────
-// One ShadowStack Business workshop page per customer segment, at
-// /vibe-coding-for-<segment>. Schema: src/sanity/schemaTypes/segmentPage.ts.
+// One ShadowStack Business workshop page per customer segment and language:
+// /vibe-coding-for-<segment> (English), /fi/vibe-coding-<...> (Finnish).
+// Schema: src/sanity/schemaTypes/segmentPage.ts.
+
+export type SegmentLanguage = "en" | "fi";
 
 export type BookingQuestion =
   | { _key: string; _type: "selectQuestion"; label: string; options?: string[] }
@@ -77,8 +80,12 @@ export type SegmentPricing = {
 
 export type SegmentPage = {
   _id: string;
+  _updatedAt: string;
   segment: string;
+  language: SegmentLanguage;
   slug: string;
+  // The same page in other languages, for hreflang and the language switch.
+  translations?: { language: SegmentLanguage; slug: string }[];
   contactEmail: string;
   seo?: { title?: string; description?: string };
   hero: { title: string; subtitle: string; ctaLabel: string };
@@ -90,6 +97,11 @@ export type SegmentPage = {
   workshop: {
     title: string;
     steps?: { _key: string; time: string; title: string; body: string }[];
+  };
+  testimonial?: { quote?: string; credit?: string };
+  faq?: {
+    title: string;
+    items?: { _key: string; question: string; answer: string }[];
   };
   booking: {
     title: string;
@@ -105,27 +117,46 @@ export type SegmentPage = {
     submitLabel: string;
     successTitle?: string;
     successBody?: string;
+    errorMessage?: string;
     errorPrompt?: string;
   };
   navigation: {
     whyLabel: string;
     workshopLabel: string;
+    faqLabel?: string;
     bookLabel: string;
     ctaLabel: string;
   };
   footer?: { location?: string; communityLabel?: string };
 };
 
-// A single segment page by slug.
-export const SEGMENT_PAGE_QUERY = `*[_type == "segmentPage" && slug.current == $slug][0]{
-    _id, segment, "slug": slug.current, contactEmail, seo, hero, pricing,
+// Pages linked as translations: an English page and every page whose
+// translationOf points at it.
+const SEGMENT_TRANSLATIONS = `"translations": *[_type == "segmentPage"
+    && defined(slug.current) && _id != ^._id
+    && (_id == ^.translationOf._ref
+      || translationOf._ref == ^._id
+      || (defined(^.translationOf._ref) && translationOf._ref == ^.translationOf._ref))
+  ]{language, "slug": slug.current}`;
+
+// A single segment page by slug and language.
+export const SEGMENT_PAGE_QUERY = `*[_type == "segmentPage" && slug.current == $slug && language == $language][0]{
+    _id, _updatedAt, segment, language, "slug": slug.current, ${SEGMENT_TRANSLATIONS},
+    contactEmail, seo, hero, pricing,
     problem{title, items[]{_key, title, body, example}},
     workshop{title, steps[]{_key, time, title, body}},
+    testimonial,
+    faq{title, items[]{_key, question, answer}},
     booking{..., fields[]{_key, _type, label, options, placeholder}},
     navigation, footer
   }`;
 
-// Just the slugs (static params).
-export const SEGMENT_PAGE_SLUGS_QUERY = `*[_type == "segmentPage" && defined(slug.current)]{
+// Slugs in one language (static params).
+export const SEGMENT_PAGE_SLUGS_QUERY = `*[_type == "segmentPage" && defined(slug.current) && language == $language]{
     "slug": slug.current
+  }`;
+
+// Every segment page with its translations (sitemap).
+export const SEGMENT_PAGES_SITEMAP_QUERY = `*[_type == "segmentPage" && defined(slug.current) && defined(language)]{
+    _updatedAt, language, "slug": slug.current, ${SEGMENT_TRANSLATIONS}
   }`;

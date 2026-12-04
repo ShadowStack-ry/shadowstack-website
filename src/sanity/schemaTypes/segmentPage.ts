@@ -1,6 +1,8 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import {
   ClockIcon,
+  CommentIcon,
+  HelpCircleIcon,
   NumberIcon,
   SelectIcon,
   StringIcon,
@@ -8,13 +10,20 @@ import {
   WarningOutlineIcon,
 } from "@sanity/icons";
 
-// Every segment page lives at /vibe-coding-for-<segment>. The prefix also lets
-// the page past the coming-soon rewrite in src/proxy.ts.
-export const SEGMENT_PAGE_PREFIX = "vibe-coding-for-";
+// Segment page URLs start with this prefix: /vibe-coding-for-<segment> in
+// English, /fi/vibe-coding-<...> in Finnish. The prefix also lets the page past
+// the coming-soon rewrite in src/proxy.ts.
+export const SEGMENT_PAGE_PREFIX = "vibe-coding-";
+
+export const SEGMENT_PAGE_LANGUAGES = [
+  { title: "English", value: "en" },
+  { title: "Suomi (Finnish)", value: "fi" },
+];
 
 // Copy that's the same on every segment page. A new page starts with these
 // values, so only the segment-specific text has to be written.
 const defaults = {
+  language: "en",
   contactEmail: "andrei@shadowstack.sh",
   hero: { ctaLabel: "Book a workshop" },
   pricing: {
@@ -39,11 +48,13 @@ const defaults = {
     submitLabel: "Request a workshop",
     successTitle: "Request received",
     successBody: "We'll reply within two working days.",
+    errorMessage: "Something went wrong.",
     errorPrompt: "Email us at",
   },
   navigation: {
     whyLabel: "Why",
     workshopLabel: "Workshop",
+    faqLabel: "FAQ",
     bookLabel: "Book",
     ctaLabel: "Book a workshop",
   },
@@ -75,6 +86,7 @@ export const segmentPage = defineType({
     { name: "hero", title: "Hero & pricing" },
     { name: "why", title: "Why" },
     { name: "workshop", title: "Workshop" },
+    { name: "proof", title: "Quote & FAQ" },
     { name: "booking", title: "Booking form" },
     { name: "chrome", title: "Header & footer" },
   ],
@@ -87,18 +99,48 @@ export const segmentPage = defineType({
       type: "string",
       group: "page",
       description:
-        'Who this page is for, e.g. "Entrepreneurs". Shown in lead notifications (Attio, email, Slack).',
+        'Who this page is for, e.g. "Entrepreneurs". Shown in lead notifications (Attio, email, Slack), so keep it in English on translations too.',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "language",
+      type: "string",
+      group: "page",
+      description:
+        "English pages live at /vibe-coding-…, Finnish pages at /fi/vibe-coding-….",
+      options: { list: SEGMENT_PAGE_LANGUAGES, layout: "radio", direction: "horizontal" },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "translationOf",
+      title: "Translation of",
+      type: "reference",
+      group: "page",
+      description:
+        "The English page this one translates. Links the two for search engines and the language switch in the header.",
+      to: [{ type: "segmentPage" }],
+      options: { filter: 'language == "en"' },
+      hidden: ({ document }) => document?.language === "en",
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          context.document?.language !== "en" && !value
+            ? "Pick the English page this translates."
+            : true,
+        ),
     }),
     defineField({
       name: "slug",
       title: "URL",
       type: "slug",
       group: "page",
-      description: `The page address. Must start with "${SEGMENT_PAGE_PREFIX}", e.g. ${SEGMENT_PAGE_PREFIX}researchers.`,
+      description: `The page address. Must start with "${SEGMENT_PAGE_PREFIX}", e.g. vibe-coding-for-researchers, or vibe-coding-tutkijoille for a Finnish page.`,
       options: {
-        source: (doc) =>
-          `${SEGMENT_PAGE_PREFIX}${(doc as { segment?: string }).segment ?? ""}`,
+        source: (doc) => {
+          const { language, segment } = doc as { language?: string; segment?: string };
+          return language === "en" || !language
+            ? `vibe-coding-for-${segment ?? ""}`
+            : SEGMENT_PAGE_PREFIX;
+        },
         maxLength: 96,
       },
       validation: (rule) =>
@@ -336,6 +378,63 @@ export const segmentPage = defineType({
       ],
     }),
 
+    // ── Quote & FAQ ─────────────────────────────────────────────────────
+    defineField({
+      name: "testimonial",
+      title: "Client quote",
+      type: "object",
+      group: "proof",
+      icon: CommentIcon,
+      description:
+        "Shown after the Workshop section. Only use quotes cleared for publishing, word for word. Leave empty to hide.",
+      fields: [
+        defineField({ name: "quote", type: "text", rows: 3 }),
+        defineField({
+          name: "credit",
+          type: "string",
+          description: 'For anonymous quotes, keep it neutral, e.g. "Workshop client".',
+        }),
+      ],
+    }),
+    defineField({
+      name: "faq",
+      title: "FAQ",
+      type: "object",
+      group: "proof",
+      description:
+        "Questions people ask Google or ChatGPT. Start each answer with a sentence that answers the question on its own.",
+      fields: [
+        defineField({
+          name: "title",
+          title: "Headline",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: "items",
+          title: "Questions",
+          type: "array",
+          of: [
+            defineArrayMember({
+              name: "faqItem",
+              type: "object",
+              icon: HelpCircleIcon,
+              fields: [
+                text("question", "Question"),
+                defineField({
+                  name: "answer",
+                  type: "text",
+                  rows: 4,
+                  validation: (rule) => rule.required(),
+                }),
+              ],
+              preview: { select: { title: "question", subtitle: "answer" } },
+            }),
+          ],
+        }),
+      ],
+    }),
+
     // ── Booking form ────────────────────────────────────────────────────
     defineField({
       name: "booking",
@@ -474,6 +573,13 @@ export const segmentPage = defineType({
           fieldset: "messages",
         }),
         defineField({
+          name: "errorMessage",
+          title: "Error message",
+          type: "string",
+          fieldset: "messages",
+          description: 'Shown if sending fails, e.g. "Something went wrong."',
+        }),
+        defineField({
           name: "errorPrompt",
           title: "Text before the email address on errors",
           type: "string",
@@ -493,6 +599,7 @@ export const segmentPage = defineType({
       fields: [
         text("whyLabel", "Link to Why section"),
         text("workshopLabel", "Link to Workshop section"),
+        text("faqLabel", "Link to FAQ"),
         text("bookLabel", "Link to Booking form"),
         text("ctaLabel", "Button label"),
       ],
@@ -513,10 +620,10 @@ export const segmentPage = defineType({
     }),
   ],
   preview: {
-    select: { title: "segment", slug: "slug.current" },
-    prepare: ({ title, slug }) => ({
-      title: title ?? "New segment page",
-      subtitle: slug ? `/${slug}` : "No URL yet",
+    select: { title: "segment", slug: "slug.current", language: "language" },
+    prepare: ({ title, slug, language }) => ({
+      title: `${title ?? "New segment page"}${language === "fi" ? " (Suomi)" : ""}`,
+      subtitle: slug ? `/${language === "fi" ? "fi/" : ""}${slug}` : "No URL yet",
     }),
   },
 });

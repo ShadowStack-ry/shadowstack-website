@@ -36,7 +36,7 @@ export function LandingHero({ page }: { page: SegmentPage }) {
             </Button>
           </div>
         </div>
-        <PricingCard pricing={page.pricing} />
+        <PricingCard pricing={page.pricing} language={page.language} />
       </div>
     </section>
   );

@@ -27,7 +27,7 @@ type Lead = {
   role?: string;
   message?: string;
   requestType: "workshop" | "call";
-  source: string; // landing page slug
+  source: string; // page path without the leading slash
   audience: string; // e.g. "Entrepreneurs"
   details: [string, string][]; // audience-specific form fields
   website?: string; // honeypot
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     role: str(raw.role, 120),
     message: str(raw.message, 3000),
     requestType: raw.requestType === "call" ? "call" : "workshop",
-    source: str(raw.source, 80).replace(/[^a-z0-9-]/g, ""),
+    source: str(raw.source, 80).replace(/[^a-z0-9/-]/g, ""), // e.g. fi/vibe-coding-yrittajille
     audience: str(raw.audience, 60),
     details:
       raw.details && typeof raw.details === "object"
