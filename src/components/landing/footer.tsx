@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { Logo } from "@/components/landing/logo";
-import { contactEmail } from "@/lib/landing/pricing";
+import type { SegmentPage } from "@/sanity/lib/queries";
 
-export function LandingFooter() {
+export function LandingFooter({
+  contactEmail,
+  footer,
+}: {
+  contactEmail: string;
+  footer: SegmentPage["footer"];
+}) {
+  const location = footer?.location ?? site.location;
   return (
     <footer className="border-t border-border bg-card/40 py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -12,9 +19,9 @@ export function LandingFooter() {
           <a href={`mailto:${contactEmail}`} className="transition-colors hover:text-primary">
             {contactEmail}
           </a>
-          <span>{site.location}</span>
+          <span>{location}</span>
           <Link href="/" className="transition-colors hover:text-primary">
-            Community
+            {footer?.communityLabel ?? "Community"}
           </Link>
         </div>
       </div>

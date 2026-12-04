@@ -1,5 +1,5 @@
-// Receives booking and call requests from the audience landing pages
-// (src/lib/landing) and records them in Attio:
+// Receives booking and call requests from the segment pages
+// (Sanity "Segment pages", rendered by src/app/[slug]) and records them in Attio:
 //   1. company (matched by email domain; for free-mail addresses by name)
 //   2. person (matched by email), linked to the company
 //      — new people start at Outreach stage "In conversation"

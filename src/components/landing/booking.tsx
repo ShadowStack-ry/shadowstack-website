@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { contactEmail, formatEur, pricing, seriesTotal } from "@/lib/landing/pricing";
-import type { FormField, LandingPage } from "@/lib/landing/types";
+import { formatEur, seriesTotals } from "@/lib/landing/pricing";
+import type { BookingQuestion, SegmentPage } from "@/sanity/lib/queries";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -13,7 +13,8 @@ const inputClass =
   "mt-2 h-11 w-full border border-input bg-background px-3 text-sm outline-none focus:border-primary";
 const labelClass = "text-sm text-muted-foreground";
 
-export function LandingBooking({ page }: { page: LandingPage }) {
+export function LandingBooking({ page }: { page: SegmentPage }) {
+  const { booking: form, pricing, contactEmail } = page;
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
@@ -38,7 +39,7 @@ export function LandingBooking({ page }: { page: LandingPage }) {
           details,
           requestType: "workshop",
           source: page.slug,
-          audience: page.audience,
+          audience: page.segment,
         }),
       });
       if (!res.ok) {
@@ -57,11 +58,13 @@ export function LandingBooking({ page }: { page: LandingPage }) {
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 className="text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-5xl">
-            {page.form.title}
+            {form.title}
           </h2>
-          <p className="mt-6 text-base text-muted-foreground">{page.form.subtitle}</p>
+          {form.subtitle && (
+            <p className="mt-6 text-base text-muted-foreground">{form.subtitle}</p>
+          )}
           <p className="mt-4 text-sm text-muted-foreground">
-            Or email{" "}
+            {form.emailPrompt}{" "}
             <a className="text-primary" href={`mailto:${contactEmail}`}>
               {contactEmail}
             </a>
@@ -75,38 +78,38 @@ export function LandingBooking({ page }: { page: LandingPage }) {
                 <Check />
               </span>
               <h3 className="mt-6 text-2xl font-semibold uppercase tracking-tight">
-                Request received
+                {form.successTitle}
               </h3>
               <p className="mt-3 text-sm text-muted-foreground">
-                We&apos;ll reply within two working days.
+                {form.successBody}
               </p>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <Input label="Name" name="name" required autoComplete="name" />
-                <Input label="Work email" name="email" type="email" required autoComplete="email" />
-                <Input label="Organization" name="organization" required autoComplete="organization" />
-                <Input label="Role" name="role" autoComplete="organization-title" />
+                <Input label={form.nameLabel} name="name" required autoComplete="name" />
+                <Input label={form.emailLabel} name="email" type="email" required autoComplete="email" />
+                <Input label={form.organizationLabel} name="organization" required autoComplete="organization" />
+                <Input label={form.roleLabel} name="role" autoComplete="organization-title" />
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
                   <Select
-                    label="Package"
-                    name="detail:Package"
+                    label={form.packageLabel}
+                    name={`detail:${form.packageLabel}`}
                     options={[
-                      `1 workshop · ${formatEur(pricing.single)}`,
-                      `Series of ${pricing.seriesCount} · ${formatEur(seriesTotal)}`,
+                      `${pricing.singleLabel} · ${formatEur(pricing.singlePrice)}`,
+                      `${pricing.seriesLabel} · ${formatEur(seriesTotals(pricing).total)}`,
                     ]}
                   />
-                  {page.form.fields.map((f) => (
-                    <DetailField key={f.label} field={f} />
+                  {(form.fields ?? []).map((f) => (
+                    <DetailField key={f._key} field={f} />
                   ))}
               </div>
 
               <label className="block">
                 <span className={labelClass}>
-                  {page.form.buildPrompt}
+                  {form.buildPrompt}
                 </span>
                 <textarea
                   name="message"
@@ -120,7 +123,7 @@ export function LandingBooking({ page }: { page: LandingPage }) {
 
               {status === "error" && (
                 <p className="text-sm text-destructive">
-                  {error} Email us at{" "}
+                  {error} {form.errorPrompt}{" "}
                   <a className="underline" href={`mailto:${contactEmail}`}>
                     {contactEmail}
                   </a>
@@ -130,7 +133,7 @@ export function LandingBooking({ page }: { page: LandingPage }) {
 
               <Button type="submit" className="w-full" disabled={status === "sending"}>
                 {status === "sending" && <Loader2 className="animate-spin" />}
-                Request a workshop
+                {form.submitLabel}
               </Button>
             </form>
           )}
@@ -140,11 +143,11 @@ export function LandingBooking({ page }: { page: LandingPage }) {
   );
 }
 
-function DetailField({ field }: { field: FormField }) {
+function DetailField({ field }: { field: BookingQuestion }) {
   const name = `detail:${field.label}`;
-  if (field.kind === "select")
-    return <Select label={field.label} name={name} options={field.options} />;
-  if (field.kind === "number")
+  if (field._type === "selectQuestion")
+    return <Select label={field.label} name={name} options={field.options ?? []} />;
+  if (field._type === "numberQuestion")
     return <Input label={field.label} name={name} type="number" min={1} max={500} />;
   return (
     <div className="sm:col-span-2">

@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/landing/logo";
+import type { SegmentPage } from "@/sanity/lib/queries";
 
-const links = [
-  { label: "Why", href: "#why" },
-  { label: "Workshop", href: "#workshop" },
-  { label: "Book", href: "#book" },
-];
+export function LandingHeader({ nav }: { nav: SegmentPage["navigation"] }) {
+  const links = [
+    { label: nav.whyLabel, href: "#why" },
+    { label: nav.workshopLabel, href: "#workshop" },
+    { label: nav.bookLabel, href: "#book" },
+  ];
 
-export function LandingHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
@@ -26,7 +27,7 @@ export function LandingHeader() {
           ))}
         </nav>
         <Button asChild size="sm">
-          <a href="#book">Book a workshop</a>
+          <a href="#book">{nav.ctaLabel}</a>
         </Button>
       </div>
     </header>

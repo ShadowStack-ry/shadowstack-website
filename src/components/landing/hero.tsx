@@ -1,9 +1,9 @@
 import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PricingCard } from "@/components/landing/pricing-card";
-import type { LandingPage } from "@/lib/landing/types";
+import type { SegmentPage } from "@/sanity/lib/queries";
 
-export function LandingHero({ page }: { page: LandingPage }) {
+export function LandingHero({ page }: { page: SegmentPage }) {
   return (
     <section id="top" className="relative overflow-hidden pb-24 pt-32 sm:pt-40">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -31,12 +31,12 @@ export function LandingHero({ page }: { page: LandingPage }) {
             <Button asChild size="lg">
               <a href="#book">
                 <CalendarDays />
-                Book a workshop
+                {page.hero.ctaLabel}
               </a>
             </Button>
           </div>
         </div>
-        <PricingCard included={page.included} />
+        <PricingCard pricing={page.pricing} />
       </div>
     </section>
   );

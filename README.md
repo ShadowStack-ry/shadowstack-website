@@ -33,12 +33,15 @@ Placeholder content lives in `src/lib/` (`site.ts`, `gallery-data.ts`, `testimon
 
 ## Notes
 
-- A Sanity CMS integration is planned but **not yet wired up**.
+- Sanity powers the blog and the segment pages. The community home page still uses the placeholder content in `src/lib/`.
 - The "Explore Events" CTA links to the ShadowStack [Luma](https://lu.ma/shadowstack) calendar.
 
-## Audience landing pages
+## Segment pages (Sanity)
 
-Paid workshop pages tailored to one audience, e.g. `/vibe-coding-for-entrepreneurs`. Shared sections are in `src/components/landing/`; each audience is one content file in `src/lib/landing/` (copy `entrepreneurs.ts`, then add `src/app/vibe-coding-for-<audience>/page.tsx`). Prices are in `src/lib/landing/pricing.ts`. Any route starting with `/vibe-coding-for-` bypasses the coming-soon rewrite in `src/proxy.ts`.
+Paid workshop pages, one per customer segment, e.g. `/vibe-coding-for-entrepreneurs`. All copy (headlines, button labels, prices, the booking form's questions, header and footer text) lives in Sanity under **Segment pages** in the Studio (`/studio`). Edits show on the site within a minute.
+
+- **New segment** (e.g. researchers): in the Studio, open an existing segment page and choose *Duplicate*, or create a new one (it starts with the shared button texts, prices and form labels filled in). Set the customer segment and URL, rewrite the copy, publish. The URL must start with `vibe-coding-for-`; that prefix also lets the page past the coming-soon rewrite in `src/proxy.ts`.
+- **Code**: schema in `src/sanity/schemaTypes/segmentPage.ts`, query and types in `src/sanity/lib/queries.ts`, route in `src/app/[slug]/page.tsx`, sections in `src/components/landing/`.
 
 The booking form posts to `src/app/api/lead/route.ts`, which saves the lead to Attio (company by email domain, or by name for free-mail addresses; person by email; Outreach stage "In conversation" for new people, a note with the request), emails a notification via [Resend](https://resend.com) with Reply-To set to the lead, and posts to Slack. The request succeeds if any channel works.
 
