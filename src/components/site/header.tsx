@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import posthog from "posthog-js";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,12 @@ export function Header() {
         </nav>
 
         <Button asChild size="sm">
-          <a href={site.lumaUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={site.lumaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => posthog.capture("event_calendar_opened")}
+          >
             Explore Events
           </a>
         </Button>

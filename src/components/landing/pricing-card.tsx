@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import posthog from "posthog-js";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatEur, seriesTotals } from "@/lib/landing/pricing";
@@ -37,7 +38,15 @@ export function PricingCard({
               key={key}
               role="tab"
               aria-selected={plan === key}
-              onClick={() => setPlan(key)}
+              onClick={() => {
+                if (plan !== key) {
+                  posthog.capture("pricing_plan_selected", {
+                    selected_plan: key,
+                    language,
+                  });
+                  setPlan(key);
+                }
+              }}
               className={cn(
                 "py-2 transition-colors",
                 plan === key

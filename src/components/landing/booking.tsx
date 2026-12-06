@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import posthog from "posthog-js";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,10 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
         }),
       });
       if (!res.ok) throw new Error(`Lead API → ${res.status}`);
+      posthog.capture("workshop_booking_submitted", {
+        language: page.language,
+        page_path: segmentPath(page.language, page.slug),
+      });
       setStatus("sent");
     } catch (err) {
       console.error("[booking]", err);
