@@ -16,6 +16,12 @@ export default defineConfig({
   projectId,
   dataset,
   schema,
+  document: {
+    // The privacy notice has one fixed document per language, opened from the
+    // sidebar, so it isn't offered under "Create new".
+    newDocumentOptions: (prev) =>
+      prev.filter((item) => item.templateId !== "privacyPage"),
+  },
   plugins: [
     structureTool({ structure }),
     visionTool({ defaultApiVersion: apiVersion }),

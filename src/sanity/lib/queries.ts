@@ -160,3 +160,20 @@ export const SEGMENT_PAGE_SLUGS_QUERY = `*[_type == "segmentPage" && defined(slu
 export const SEGMENT_PAGES_SITEMAP_QUERY = `*[_type == "segmentPage" && defined(slug.current) && defined(language)]{
     _updatedAt, language, "slug": slug.current, ${SEGMENT_TRANSLATIONS}
   }`;
+
+export type PrivacyPage = {
+  language: SegmentLanguage;
+  title: string;
+  intro?: string;
+  updated: string;
+  seoDescription?: string;
+  body: PortableTextBlock[];
+};
+
+export const PRIVACY_PAGE_QUERY = `*[_type == "privacyPage" && language == $language][0]{
+  language, title, intro, updated, seoDescription, body
+}`;
+
+export const PRIVACY_PAGES_SITEMAP_QUERY = `*[_type == "privacyPage" && defined(language)]{
+  _updatedAt, language
+}`;

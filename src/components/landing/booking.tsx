@@ -8,6 +8,19 @@ import { cn } from "@/lib/utils";
 import { formatEur, seriesTotals } from "@/lib/landing/pricing";
 import { segmentPath } from "@/lib/landing/paths";
 import type { BookingQuestion, SegmentPage } from "@/sanity/lib/queries";
+import { PRIVACY_PATHS } from "@/lib/privacy";
+
+// Short notice at the point of collection; the full one is the privacy page.
+const PRIVACY_NOTE = {
+  en: {
+    text: "We use your details to answer your request and keep them in our customer records.",
+    link: "Privacy notice",
+  },
+  fi: {
+    text: "Käytämme tietojasi pyyntöösi vastaamiseen ja säilytämme ne asiakasrekisterissämme.",
+    link: "Tietosuojaseloste",
+  },
+} as const;
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -137,6 +150,15 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
                 {status === "sending" && <Loader2 className="animate-spin" />}
                 {form.submitLabel}
               </Button>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {PRIVACY_NOTE[page.language].text}{" "}
+                <a
+                  href={PRIVACY_PATHS[page.language]}
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  {PRIVACY_NOTE[page.language].link}
+                </a>
+              </p>
             </form>
           )}
         </div>

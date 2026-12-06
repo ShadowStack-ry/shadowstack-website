@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { languageFromPath, PRIVACY_PATHS } from "@/lib/privacy";
 import {
   acceptAnalytics,
   declineAnalytics,
@@ -13,9 +14,8 @@ import {
   subscribeConsent,
 } from "@/lib/analytics";
 
-// Finnish pages live under /fi, everything else is English.
 function consentCopy(pathname: string) {
-  const fi = pathname === "/fi" || pathname.startsWith("/fi/");
+  const fi = languageFromPath(pathname) === "fi";
   return fi
     ? {
         lang: "fi",
@@ -24,6 +24,8 @@ function consentCopy(pathname: string) {
         change: "Voit muuttaa valintaasi milloin tahansa sivun alalaidan Evästeasetuksista.",
         accepted: "Olet hyväksynyt analytiikan.",
         declined: "Olet kieltäytynyt analytiikasta.",
+        privacy: "Tietosuojaseloste",
+        privacyHref: PRIVACY_PATHS.fi,
         accept: "Hyväksy",
         decline: "Kieltäydy",
         settings: "Evästeasetukset",
@@ -35,6 +37,8 @@ function consentCopy(pathname: string) {
         change: "You can change your mind any time from Cookie settings at the bottom of the page.",
         accepted: "You've accepted analytics.",
         declined: "You've declined analytics.",
+        privacy: "Privacy notice",
+        privacyHref: PRIVACY_PATHS.en,
         accept: "Accept",
         decline: "Decline",
         settings: "Cookie settings",
@@ -70,7 +74,13 @@ export function ConsentBanner() {
         {t.title}
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {t.body}
+        {t.body}{" "}
+        <a
+          href={t.privacyHref}
+          className="text-foreground underline underline-offset-4 hover:text-primary"
+        >
+          {t.privacy}
+        </a>
       </p>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {current === "granted"
