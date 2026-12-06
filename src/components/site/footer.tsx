@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
+import { ConsentSettingsButton } from "@/components/site/consent-banner";
 
 export function Footer() {
   return (
@@ -80,9 +81,12 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} {site.name}. Built in Joensuu.
           </span>
-          <span className="uppercase tracking-widest">
-            AI natives · build by doing
-          </span>
+          <div className="flex items-center gap-6">
+            <ConsentSettingsButton />
+            <span className="uppercase tracking-widest">
+              AI natives · build by doing
+            </span>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,23 +1,17 @@
-import posthog from "posthog-js";
+import {
+  clearPostHogStorage,
+  readConsent,
+  startAnalytics,
+} from "@/lib/analytics";
 
-const rawToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-const token = rawToken?.trim();
-const rawHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-const host = rawHost?.trim();
-
-if (token && host) {
-  posthog.init(token, {
-    api_host: host,
-    defaults: "2026-08-30",
-    capture_exceptions: true,
-    debug: process.env.NODE_ENV === "development",
-  });
-} else if (process.env.NODE_ENV === "development") {
-  const missingVariable = token
-    ? "NEXT_PUBLIC_POSTHOG_HOST"
-    : "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN";
-
-  console.error(
-    `${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
-  );
+// PostHog only starts for visitors who accepted analytics on the consent
+// banner (src/components/site/consent-banner.tsx). Everyone else gets no
+// PostHog cookies and no events. The banner starts it on accept.
+const consent = readConsent();
+if (consent === "granted") {
+  startAnalytics();
+} else if (consent === "denied") {
+  // PostHog can write to storage once more while a page unloads after a
+  // withdrawal. Clear anything left over on every page view.
+  clearPostHogStorage();
 }
