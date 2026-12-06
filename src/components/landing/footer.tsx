@@ -3,6 +3,7 @@ import { site } from "@/lib/site";
 import { Logo } from "@/components/landing/logo";
 import type { SegmentPage } from "@/sanity/lib/queries";
 import { ConsentSettingsButton } from "@/components/site/consent-banner";
+import { PrivacyLink } from "@/components/site/privacy-link";
 
 export function LandingFooter({
   contactEmail,
@@ -24,6 +25,7 @@ export function LandingFooter({
           <Link href="/" className="transition-colors hover:text-primary">
             {footer?.communityLabel ?? "Community"}
           </Link>
+          <PrivacyLink />
           <ConsentSettingsButton />
         </div>
       </div>

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
 import { ConsentSettingsButton } from "@/components/site/consent-banner";
+import { PrivacyLink } from "@/components/site/privacy-link";
 
 export function Footer() {
   return (
@@ -82,6 +83,7 @@ export function Footer() {
             © {new Date().getFullYear()} {site.name}. Built in Joensuu.
           </span>
           <div className="flex items-center gap-6">
+            <PrivacyLink />
             <ConsentSettingsButton />
             <span className="uppercase tracking-widest">
               AI natives · build by doing
