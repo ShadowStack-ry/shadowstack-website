@@ -1,3 +1,7 @@
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after } from "next/server";
+import { loggerProvider, posthogLogger } from "../../../../instrumentation";
+
 // Receives booking and call requests from the segment pages
 // (Sanity "Segment pages", rendered by src/app/[slug]) and records them in Attio:
 //   1. company (matched by email domain; for free-mail addresses by name)
@@ -93,6 +97,12 @@ export async function POST(request: Request) {
   const slackOn = Boolean(process.env.SLACK_WEBHOOK_URL);
   if (!attioOn && !emailOn && !slackOn) {
     console.error("[lead] no channel configured (Attio, Resend, Slack)", lead);
+    posthogLogger.emit({
+      body: "lead_delivery_unavailable",
+      severityNumber: SeverityNumber.WARN,
+      attributes: { route: "/api/lead", request_type: lead.requestType },
+    });
+    flushPostHogLogs();
     return Response.json(
       { error: "Booking is temporarily unavailable." },
       { status: 503 },
@@ -128,12 +138,35 @@ export async function POST(request: Request) {
 
   const attioSaved = attioResult !== null && "personId" in attioResult;
   if (!attioSaved && !emailSent && !slackSent) {
+    posthogLogger.emit({
+      body: "lead_delivery_failed",
+      severityNumber: SeverityNumber.ERROR,
+      attributes: { route: "/api/lead", request_type: lead.requestType },
+    });
+    flushPostHogLogs();
     return Response.json(
       { error: "We couldn't save your request." },
       { status: 502 },
     );
   }
+
+  posthogLogger.emit({
+    body: "lead_delivery_succeeded",
+    severityNumber: SeverityNumber.INFO,
+    attributes: {
+      route: "/api/lead",
+      request_type: lead.requestType,
+      attio_saved: attioSaved,
+      email_sent: emailSent,
+      slack_sent: slackSent,
+    },
+  });
+  flushPostHogLogs();
   return Response.json({ ok: true });
+}
+
+function flushPostHogLogs() {
+  after(() => loggerProvider.forceFlush().catch(() => undefined));
 }
 
 function pageUrl(lead: Lead) {
