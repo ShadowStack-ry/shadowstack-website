@@ -54,18 +54,20 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
     <section id="book" className="border-t border-border/60 py-24 sm:py-32">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <h2 className="text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-5xl">
+          <h2 className="text-2xl font-semibold uppercase leading-tight tracking-tight sm:text-4xl">
             {form.title}
           </h2>
           {form.subtitle && (
             <p className="mt-6 text-base text-muted-foreground">{form.subtitle}</p>
           )}
-          <p className="mt-4 text-sm text-muted-foreground">
-            {form.emailPrompt}{" "}
-            <a className="text-primary" href={`mailto:${contactEmail}`}>
-              {contactEmail}
-            </a>
-          </p>
+          {form.emailPrompt && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              {form.emailPrompt}{" "}
+              <a className="text-primary" href={`mailto:${contactEmail}`}>
+                {contactEmail}
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="border border-border bg-card p-6 sm:p-8">

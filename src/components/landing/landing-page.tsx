@@ -2,6 +2,7 @@ import { LandingHeader } from "./header";
 import { LandingHero } from "./hero";
 import { LandingProblem } from "./problem";
 import { LandingWorkshop } from "./workshop";
+import { LandingHosts } from "./hosts";
 import { LandingTestimonial } from "./testimonial";
 import { LandingFaq } from "./faq";
 import { LandingBooking } from "./booking";
@@ -28,9 +29,10 @@ export function Landing({ page }: { page: SegmentPage }) {
       />
       <main>
         <LandingHero page={page} />
+        <LandingTestimonial page={page} />
         <LandingProblem page={page} />
         <LandingWorkshop page={page} />
-        <LandingTestimonial page={page} />
+        <LandingHosts page={page} />
         <LandingFaq page={page} />
         <LandingBooking page={page} />
       </main>

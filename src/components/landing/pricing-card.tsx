@@ -11,9 +11,12 @@ type Plan = "single" | "series";
 export function PricingCard({
   pricing,
   language,
+  footer,
 }: {
   pricing: SegmentPricing;
   language: SegmentLanguage;
+  /** Shown under the checklist (the hosts). */
+  footer?: React.ReactNode;
 }) {
   const [plan, setPlan] = useState<Plan>("single");
   const series = seriesTotals(pricing);
@@ -25,8 +28,16 @@ export function PricingCard({
         <div
           role="tablist"
           aria-label="Choose a package"
-          className="grid grid-cols-2 border border-border p-1 text-sm uppercase tracking-wider"
+          className="relative grid grid-cols-2 border border-border p-1 text-sm"
         >
+          {/* One green block that slides to the selected tab. */}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none",
+              plan === "series" && "translate-x-full",
+            )}
+          />
           {(
             [
               ["single", pricing.singleLabel],
@@ -39,13 +50,25 @@ export function PricingCard({
               aria-selected={plan === key}
               onClick={() => setPlan(key)}
               className={cn(
-                "py-2 transition-colors",
+                // On the button itself: browsers reset text-transform on <button>.
+                "relative flex flex-wrap items-center justify-center gap-x-2 px-2 py-2 uppercase tracking-wider transition-colors duration-300 motion-reduce:transition-none",
                 plan === key
-                  ? "bg-primary text-primary-foreground"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {label}
+              <span>{label}</span>
+              {/* The saving shows on the tab, so it's visible before anyone picks it. */}
+              {key === "series" && series.saving > 0 && (
+                <span
+                  className={cn(
+                    "whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none",
+                    plan !== key && "text-primary",
+                  )}
+                >
+                  ({pricing.seriesSavingLabel} {formatEur(series.saving, language)})
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -62,16 +85,9 @@ export function PricingCard({
           </span>
         </div>
         <p className="mt-2 h-5 text-sm text-muted-foreground">
-          {plan === "series" ? (
-            <>
-              {formatEur(series.total, language)} {pricing.seriesTotalLabel} ·{" "}
-              <span className="text-primary">
-                {pricing.seriesSavingLabel} {formatEur(series.saving, language)}
-              </span>
-            </>
-          ) : (
-            pricing.singleNote
-          )}
+          {plan === "series"
+            ? `${formatEur(series.total, language)} ${pricing.seriesTotalLabel}`
+            : pricing.singleNote}
         </p>
 
         <ul className="mt-7 space-y-3 border-t border-border pt-6">
@@ -82,7 +98,7 @@ export function PricingCard({
             </li>
           ))}
         </ul>
-
+        {footer && <div className="mt-6 border-t border-border pt-6">{footer}</div>}
       </div>
     </div>
   );
