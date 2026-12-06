@@ -11,7 +11,7 @@ export function LandingFaq({ page }: { page: SegmentPage }) {
     <section id="faq" className="border-t border-border/60 bg-card/30 py-24 sm:py-32">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1.6fr]">
         <Reveal>
-          <h2 className="text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-5xl">
+          <h2 className="text-2xl font-semibold uppercase leading-tight tracking-tight sm:text-4xl">
             {page.faq.title}
           </h2>
         </Reveal>

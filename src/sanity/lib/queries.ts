@@ -92,11 +92,29 @@ export type SegmentPage = {
   pricing: SegmentPricing;
   problem: {
     title: string;
+    exampleLabel?: string;
+    problemLabel?: string;
+    solutionLabel?: string;
     items?: { _key: string; title: string; body: string; example: string }[];
   };
   workshop: {
     title: string;
     steps?: { _key: string; time: string; title: string; body: string }[];
+  };
+  hosts?: {
+    title: string;
+    showMoreLabel: string;
+    showLessLabel: string;
+    items?: {
+      _key: string;
+      role: string;
+      bio: string;
+      person: {
+        name: string;
+        linkedin?: string;
+        avatar?: { asset?: { _ref?: string }; alt?: string; hotspot?: unknown; crop?: unknown };
+      } | null;
+    }[];
   };
   testimonial?: { quote?: string; credit?: string };
   faq?: {
@@ -143,8 +161,9 @@ const SEGMENT_TRANSLATIONS = `"translations": *[_type == "segmentPage"
 export const SEGMENT_PAGE_QUERY = `*[_type == "segmentPage" && slug.current == $slug && language == $language][0]{
     _id, _updatedAt, segment, language, "slug": slug.current, ${SEGMENT_TRANSLATIONS},
     contactEmail, seo, hero, pricing,
-    problem{title, items[]{_key, title, body, example}},
+    problem{title, exampleLabel, problemLabel, solutionLabel, items[]{_key, title, body, example}},
     workshop{title, steps[]{_key, time, title, body}},
+    hosts{title, showMoreLabel, showLessLabel, items[]{_key, role, bio, person->{name, linkedin, avatar}}},
     testimonial,
     faq{title, items[]{_key, question, answer}},
     booking{..., fields[]{_key, _type, label, options, placeholder}},

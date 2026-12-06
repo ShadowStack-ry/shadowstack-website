@@ -6,6 +6,7 @@ import {
   NumberIcon,
   SelectIcon,
   StringIcon,
+  UserIcon,
   UsersIcon,
   WarningOutlineIcon,
 } from "@sanity/icons";
@@ -29,17 +30,17 @@ const defaults = {
   pricing: {
     singleLabel: "1 workshop",
     singlePrice: 1490,
-    seriesLabel: "Series of 3",
+    seriesLabel: "3 workshops",
     seriesPricePerWorkshop: 1290,
     seriesCount: 3,
     priceUnit: "/ workshop",
     vatNote: "+ VAT",
-    singleNote: "Save with a series of three.",
+    singleNote: "For one group of 10–20 participants.",
     seriesTotalLabel: "in total",
-    seriesSavingLabel: "save",
+    seriesSavingLabel: "Save",
   },
+  hosts: { title: "Hosts", showMoreLabel: "Show more", showLessLabel: "Show less" },
   booking: {
-    emailPrompt: "Or email",
     nameLabel: "Name",
     emailLabel: "Work email",
     organizationLabel: "Organization",
@@ -86,6 +87,7 @@ export const segmentPage = defineType({
     { name: "hero", title: "Hero & pricing" },
     { name: "why", title: "Why" },
     { name: "workshop", title: "Workshop" },
+    { name: "hosts", title: "Hosts" },
     { name: "proof", title: "Quote & FAQ" },
     { name: "booking", title: "Booking form" },
     { name: "chrome", title: "Header & footer" },
@@ -214,7 +216,7 @@ export const segmentPage = defineType({
       description: "The price card next to the headline.",
       fieldsets: [
         { name: "single", title: "Single workshop", options: { columns: 2 } },
-        { name: "series", title: "Series", options: { columns: 3 } },
+        { name: "series", title: "Several workshops", options: { columns: 3 } },
         {
           name: "small",
           title: "Small print",
@@ -241,7 +243,8 @@ export const segmentPage = defineType({
           title: "Tab label",
           type: "string",
           fieldset: "series",
-          description: "Match the number of workshops, e.g. \"Series of 3\".",
+          description:
+            'Match the number of workshops, e.g. "3 workshops". The saving is added after it on the tab.',
           validation: (rule) => rule.required(),
         }),
         defineField({
@@ -253,7 +256,7 @@ export const segmentPage = defineType({
         }),
         defineField({
           name: "seriesCount",
-          title: "Workshops in series",
+          title: "Number of workshops",
           type: "number",
           fieldset: "series",
           validation: (rule) => rule.required().min(2).integer(),
@@ -280,7 +283,7 @@ export const segmentPage = defineType({
         }),
         defineField({
           name: "seriesTotalLabel",
-          title: "Series total label",
+          title: "Total label",
           type: "string",
           fieldset: "small",
           description:
@@ -288,11 +291,11 @@ export const segmentPage = defineType({
         }),
         defineField({
           name: "seriesSavingLabel",
-          title: "Series saving label",
+          title: "Saving label",
           type: "string",
           fieldset: "small",
           description:
-            'Shown as "save €600". The saving is calculated from the prices.',
+            'Shown on the tab as "(Save €600)". The saving is calculated from the prices.',
         }),
         defineField({
           name: "included",
@@ -320,8 +323,26 @@ export const segmentPage = defineType({
           validation: (rule) => rule.required(),
         }),
         defineField({
+          name: "exampleLabel",
+          title: "Card label",
+          type: "string",
+          description: 'Shown as "Example #01" above each card. Leave empty for the default.',
+        }),
+        defineField({
+          name: "problemLabel",
+          title: "Problem label",
+          type: "string",
+          description: 'e.g. "Problem now". Leave empty for the default.',
+        }),
+        defineField({
+          name: "solutionLabel",
+          title: "Solution label",
+          type: "string",
+          description: 'e.g. "With vibe coding". Leave empty for the default.',
+        }),
+        defineField({
           name: "items",
-          title: "Needs",
+          title: "Examples",
           type: "array",
           description: "Three reads best.",
           of: [
@@ -331,8 +352,8 @@ export const segmentPage = defineType({
               icon: WarningOutlineIcon,
               fields: [
                 text("title", "Title"),
-                text("body", "Text"),
-                text("example", "Example", "Highlighted with a green line."),
+                text("body", "Problem now"),
+                text("example", "With vibe coding", "Highlighted with a green line."),
               ],
               preview: { select: { title: "title", subtitle: "body" } },
             }),
@@ -374,6 +395,71 @@ export const segmentPage = defineType({
             }),
           ],
           validation: (rule) => rule.required().min(1),
+        }),
+      ],
+    }),
+
+    // ── Hosts ───────────────────────────────────────────────────────────
+    defineField({
+      name: "hosts",
+      title: "Hosts section",
+      type: "object",
+      group: "hosts",
+      description:
+        "Who runs the workshop. Name, photo and LinkedIn come from the person's Author document; role and bio are written here, per language.",
+      fields: [
+        defineField({
+          name: "title",
+          title: "Headline",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: "items",
+          title: "Hosts",
+          type: "array",
+          of: [
+            defineArrayMember({
+              name: "host",
+              type: "object",
+              icon: UserIcon,
+              fields: [
+                defineField({
+                  name: "person",
+                  title: "Person",
+                  type: "reference",
+                  to: [{ type: "author" }],
+                  description: "Name, photo and LinkedIn are edited on the Author.",
+                  validation: (rule) => rule.required(),
+                }),
+                text("role", "Role", 'e.g. "Design engineer & co-founder of ShadowStack"'),
+                defineField({
+                  name: "bio",
+                  title: "Bio",
+                  type: "text",
+                  rows: 8,
+                  description:
+                    "The first three lines show; the rest opens with the Show more button. Leave an empty line between paragraphs.",
+                  validation: (rule) => rule.required(),
+                }),
+              ],
+              preview: {
+                select: { title: "person.name", subtitle: "role", media: "person.avatar" },
+              },
+            }),
+          ],
+        }),
+        defineField({
+          name: "showMoreLabel",
+          title: "Show more button",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: "showLessLabel",
+          title: "Show less button",
+          type: "string",
+          validation: (rule) => rule.required(),
         }),
       ],
     }),

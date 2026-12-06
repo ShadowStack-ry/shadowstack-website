@@ -18,7 +18,8 @@ export async function getSegmentPage(
   return client.fetch<SegmentPage | null>(
     SEGMENT_PAGE_QUERY,
     { slug, language },
-    { next: { revalidate: 60 } },
+    // Uncached in development, so Studio edits show on the next reload.
+    { next: { revalidate: process.env.NODE_ENV === "development" ? 0 : 60 } },
   );
 }
 

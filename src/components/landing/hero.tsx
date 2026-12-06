@@ -1,7 +1,10 @@
-import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PricingCard } from "@/components/landing/pricing-card";
+import { HostsByline } from "@/components/landing/hosts";
 import type { SegmentPage } from "@/sanity/lib/queries";
+
+// The header shows its own booking button only once this one is scrolled away.
+export const HERO_CTA_ID = "hero-cta";
 
 export function LandingHero({ page }: { page: SegmentPage }) {
   return (
@@ -21,7 +24,7 @@ export function LandingHero({ page }: { page: SegmentPage }) {
 
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <h1 className="text-balance text-4xl font-semibold uppercase leading-[1.05] tracking-tight sm:text-6xl">
+          <h1 className="text-balance text-3xl font-semibold uppercase leading-[1.05] tracking-tight sm:text-5xl">
             {page.hero.title}
           </h1>
           <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -29,14 +32,17 @@ export function LandingHero({ page }: { page: SegmentPage }) {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <a href="#book">
-                <CalendarDays />
+              <a id={HERO_CTA_ID} href="#book">
                 {page.hero.ctaLabel}
               </a>
             </Button>
           </div>
         </div>
-        <PricingCard pricing={page.pricing} language={page.language} />
+        <PricingCard
+          pricing={page.pricing}
+          language={page.language}
+          footer={<HostsByline page={page} />}
+        />
       </div>
     </section>
   );
