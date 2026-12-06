@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ScrollMotionBlur } from "@/components/site/scroll-motion-blur";
+import { ConsentBanner } from "@/components/site/consent-banner";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -47,6 +48,7 @@ export default function RootLayout({
       <body className="min-h-full">
         <ScrollMotionBlur />
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );
