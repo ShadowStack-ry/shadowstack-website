@@ -59,6 +59,7 @@ export function LandingBooking({ page }: { page: SegmentPage }) {
       if (!res.ok) throw new Error(`Lead API → ${res.status}`);
       posthog.capture("workshop_booking_submitted", {
         language: page.language,
+        segment: page.segment,
         page_path: segmentPath(page.language, page.slug),
       });
       setStatus("sent");

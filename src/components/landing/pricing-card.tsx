@@ -12,10 +12,16 @@ type Plan = "single" | "series";
 export function PricingCard({
   pricing,
   language,
+  segment,
+  pagePath,
   footer,
 }: {
   pricing: SegmentPricing;
   language: SegmentLanguage;
+  /** The page's customer segment, e.g. "Researchers", sent with analytics events. */
+  segment: string;
+  /** The page's path, e.g. /vibe-coding-for-students, sent with analytics events. */
+  pagePath: string;
   /** Shown under the checklist (the hosts). */
   footer?: React.ReactNode;
 }) {
@@ -54,6 +60,8 @@ export function PricingCard({
                   posthog.capture("pricing_plan_selected", {
                     selected_plan: key,
                     language,
+                    segment,
+                    page_path: pagePath,
                   });
                   setPlan(key);
                 }
