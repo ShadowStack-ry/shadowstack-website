@@ -5,14 +5,17 @@
 //
 // Run from the repo root, signed in to the Sanity CLI:
 //   npx sanity exec scripts/seed-segment-pages.ts --with-user-token
-// Existing drafts are left alone. Add `-- --replace` to overwrite them, or
-// `-- --dry-run` to print the documents without writing anything.
+// Existing drafts are left alone. Add `-- --replace` to overwrite them,
+// `-- --only=students` to write one segment's pages only, or `-- --dry-run`
+// to print the documents without writing anything.
 
 import { getCliClient } from "sanity/cli";
 
 const client = getCliClient({ apiVersion: "2025-01-01" });
 const replace = process.argv.includes("--replace");
 const dryRun = process.argv.includes("--dry-run");
+// e.g. --only=students: write only that segment's pages.
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
 
 type Lang = "en" | "fi";
 type Doc = Record<string, unknown> & { _id: string; _type: string };
@@ -145,64 +148,65 @@ const pages: Record<Lang, PageCopy[]> = {
       seo: {
         title: "Vibe coding workshop for students",
         description:
-          "Students build and publish their own website or app with Lovable in a hands-on, 90-minute vibe coding workshop tailored to their field of study.",
+          "Business and IT students build the first version of their app, such as an MVP for a student-led startup, in a hands-on, 90-minute vibe coding workshop.",
       },
       hero: {
-        title: "Let's teach students to build their own apps and websites with AI",
+        title: "Let's teach students to build their own apps and MVPs with AI",
         subtitle:
-          "ShadowStack runs 90-minute vibe coding workshops where students learn to build websites and web apps with Lovable, an AI app builder. Each workshop is tailored to your students' field of study.",
+          "ShadowStack runs 90-minute vibe coding workshops where students turn their ideas into working apps with Lovable, an AI app builder. They leave with an MVP for their course project or student-led startup. Each workshop is tailored to your group.",
       },
       singleNote: "For one group of 10–20 students.",
-      tailoredIncluded: "Examples built in advance for your students' field of study",
-      problemTitle: "Students have ideas long before they learn to code",
+      tailoredIncluded: "Example apps built in advance for your students' field of study",
+      problemTitle: "Most student app ideas never get past the slide deck",
       needs: [
         [
-          "A portfolio that shows their work",
-          "A CV says little, and a portfolio site needs skills they don't have yet.",
-          "A design student publishes a portfolio site with their three best projects.",
+          "An MVP for a student-led startup",
+          "A student startup needs something users can try, but hiring a developer is out of reach.",
+          "A student startup team builds the first version of its second-hand textbook marketplace and shares the link with classmates.",
         ],
         [
-          "A prototype instead of slides",
-          "Course projects end as slide decks because nobody on the team can code.",
-          "A business student team builds a working version of its app idea and demos it at the final presentation.",
+          "A working app instead of slides",
+          "Course projects and business plans end as slide decks because building the app would take all semester.",
+          "A business student team builds a working version of its app idea and demos it on a phone at the final presentation.",
         ],
         [
-          "A tool for their own studies",
-          "Thesis interviews and sources pile up in scattered notes and spreadsheets.",
-          "A thesis writer builds a simple app to log interview notes and tag themes.",
+          "A test before the real code",
+          "Even IT students spend weeks coding a first version before anyone has tried the idea.",
+          "An IT student builds a phone-friendly prototype of a study group app, tests it with classmates and then decides what to code properly.",
         ],
       ],
       examplesStep:
-        "We show examples we built in advance for the group's field of study and explain how we made them.",
-      buildStep: "Each student builds their own website, prototype or tool, and we help one by one.",
+        "We show example apps we built in advance for the group's field of study and explain how we made them.",
+      buildStep:
+        "Each student or team builds the first version of their own app, and we help one by one.",
       faqTitle: "Questions about vibe coding for students",
       faq: [
         shared.en.whatIs as unknown as [string, string],
         [
           "Why should students learn vibe coding?",
-          "With vibe coding, students can turn their ideas into working websites and apps during their studies, long before they could code them by hand. They can build portfolio pieces, prototypes for course projects and tools for their own studies. AI tools are becoming part of everyday work in most fields, and the workshop gives students hands-on practice with one.",
+          "With vibe coding, students can turn an idea into a working app in hours instead of months. Business students can build the MVP for their startup idea without waiting for a developer. IT students can test an idea with real users before they spend weeks coding it. AI tools are becoming part of everyday work in most fields, and the workshop gives students hands-on practice with one.",
         ],
         [
           "Do students need coding experience?",
-          "No, students need no coding or AI experience. They describe what they want in plain language, and Lovable writes the code. The workshop suits students in any field, from business and design to health care and forestry.",
+          "No, students need no coding or AI experience. They describe what they want in plain language, and Lovable writes the code. IT students who already code get a lot out of it too: they can read the code Lovable writes, move it to GitHub and keep building it themselves.",
         ],
         [
           "Who is the workshop for?",
-          "Students in any field attend the workshop, and teachers, degree programmes or university services book it for their group. It fits courses at universities, universities of applied sciences and vocational schools, entrepreneurship and innovation programmes, and career services.",
+          "The workshop is built for business and IT students, and for any student team with an app idea. Teachers, degree programmes, entrepreneurship programmes and university startup services book it for their group. It fits courses at universities and universities of applied sciences, and startup and innovation programmes.",
         ],
         [
           "How is this different from an AI course or webinar?",
-          "In the ShadowStack vibe coding workshop, students build their own project for 55 of the 90 minutes. We tailor the examples to their field of study and help each student one by one. They publish their site or app before the session ends.",
+          "In the ShadowStack vibe coding workshop, students build their own app for 55 of the 90 minutes. We tailor the examples to their field of study and help each student or team one by one. They publish their app before the session ends, and it works on phones and computers.",
         ],
         [
           "What can students build in 90 minutes?",
-          "Each student leaves with one small website or web app, published online. A design student might make a portfolio site with their best projects. A course team might build a first version of the app they have been planning and show it at their final presentation. We share next steps at the end and send prompts and resources afterwards.",
+          "Each student or team leaves with the first version of one app, published online with a link they can share. A student startup might build an MVP for its first users to try. A course team might build the app it has been planning and demo it on a phone at its final presentation. We share next steps at the end and send prompts and resources afterwards.",
         ],
         [
           "Can the workshop be part of a course?",
-          "Yes, the workshop fits into a course as one 90-minute session. It works well at the start of a project course, so students can build their prototypes themselves. For a course with several groups, or for several courses, the three-workshop package costs less per workshop.",
+          "Yes, the workshop fits into a course as one 90-minute session. It works well at the start of a project or startup course: teams build their first version early and spend the rest of the course testing and improving it. For a course with several groups, or for several courses, the three-workshop package costs less per workshop.",
         ],
-        shared.en.price("examples tailored to your students' field of study"),
+        shared.en.price("example apps tailored to your students' field of study"),
         shared.en.format as unknown as [string, string],
         shared.en.hosts as unknown as [string, string],
         [
@@ -212,12 +216,12 @@ const pages: Record<Lang, PageCopy[]> = {
       ],
       booking: {
         title: "Book a vibe coding workshop for your students",
-        buildPrompt: "What would your students like to build?",
+        buildPrompt: "What apps or MVPs would your students like to build?",
         firstQuestion: {
           _key: "question1",
           _type: "selectQuestion",
-          label: "Level of studies",
-          options: ["Vocational school", "University of applied sciences", "University", "Mixed group"],
+          label: "Students' field",
+          options: ["Business", "IT", "Business and IT", "Other field"],
         },
       },
     },
@@ -314,65 +318,65 @@ const pages: Record<Lang, PageCopy[]> = {
       seo: {
         title: "Vibe coding -työpaja opiskelijoille",
         description:
-          "Opiskelijat tekevät ja julkaisevat oman sivustonsa tai sovelluksensa Lovablella 90 minuutin vibe coding -työpajassa, joka räätälöidään heidän alalleen.",
+          "Liiketalouden ja IT-alan opiskelijat tekevät sovelluksensa ensimmäisen version, kuten startupin MVP:n, 90 minuutin vibe coding -työpajassa.",
       },
       hero: {
-        title: "Opetetaan opiskelijat tekemään omat sovelluksensa ja sivustonsa tekoälyllä",
+        title: "Opetetaan opiskelijat tekemään omat sovelluksensa ja MVP:nsä tekoälyllä",
         subtitle:
-          "ShadowStack järjestää 90 minuutin vibe coding -työpajoja, joissa opiskelijat oppivat tekemään verkkosivuja ja verkkosovelluksia Lovable-tekoälytyökalulla. Jokainen työpaja räätälöidään opiskelijoidesi alalle.",
+          "ShadowStack järjestää 90 minuutin vibe coding -työpajoja, joissa opiskelijat tekevät ideoistaan toimivia sovelluksia Lovable-tekoälytyökalulla. Työpajan lopussa heillä on sovelluksen ensimmäinen versio eli MVP kurssiprojektia tai omaa startupia varten. Jokainen työpaja räätälöidään ryhmällesi.",
       },
       singleNote: "Yhdelle 10–20 opiskelijan ryhmälle.",
-      tailoredIncluded: "Etukäteen tehdyt esimerkit opiskelijoidesi alalta",
-      problemTitle: "Opiskelijoilla on ideoita paljon ennen kuin he osaavat koodata",
+      tailoredIncluded: "Etukäteen tehdyt esimerkkisovellukset opiskelijoidesi alalta",
+      problemTitle: "Useimmat opiskelijoiden sovellusideat jäävät diaesityksiksi",
       needs: [
         [
-          "Portfolio, joka näyttää osaamisen",
-          "CV kertoo vähän, ja portfoliosivusto vaatii taitoja, joita ei vielä ole.",
-          "Muotoilun opiskelija julkaisee portfoliosivuston, jolla on hänen kolme parasta työtään.",
+          "MVP opiskelijoiden startupille",
+          "Startup tarvitsee jotain, mitä käyttäjät voivat kokeilla, mutta kehittäjän palkkaamiseen ei ole varaa.",
+          "Opiskelijoiden startup-tiimi tekee ensimmäisen version käytettyjen kurssikirjojen kauppapaikastaan ja jakaa linkin kurssikavereille.",
         ],
         [
-          "Prototyyppi diojen sijaan",
-          "Kurssiprojektit jäävät diaesityksiksi, koska kukaan tiimissä ei osaa koodata.",
-          "Liiketalouden opiskelijatiimi tekee sovellusideastaan toimivan version ja esittelee sen loppuesityksessä.",
+          "Toimiva sovellus diojen sijaan",
+          "Kurssiprojektit ja liiketoimintasuunnitelmat jäävät diaesityksiksi, koska sovelluksen tekeminen veisi koko lukukauden.",
+          "Liiketalouden opiskelijatiimi tekee sovellusideastaan toimivan version ja esittelee sen puhelimella loppuesityksessä.",
         ],
         [
-          "Työkalu omiin opintoihin",
-          "Opinnäytetyön haastattelut ja lähteet hajoavat muistiinpanoihin ja taulukoihin.",
-          "Opinnäytetyön tekijä tekee sovelluksen, johon hän kirjaa haastattelumuistiinpanot ja luokittelee teemat.",
+          "Testi ennen oikeaa koodia",
+          "IT-opiskelijatkin koodaavat ensimmäistä versiota viikkoja ennen kuin kukaan on kokeillut ideaa.",
+          "IT-opiskelija tekee opintoryhmäsovelluksesta puhelimella toimivan prototyypin, testaa sitä kurssikavereilla ja päättää vasta sitten, mitä koodata kunnolla.",
         ],
       ],
       examplesStep:
-        "Näytämme etukäteen ryhmän alalle tehdyt esimerkit ja kerromme, miten teimme ne.",
+        "Näytämme etukäteen ryhmän alalle tehdyt esimerkkisovellukset ja kerromme, miten teimme ne.",
       buildStep:
-        "Jokainen tekee oman sivustonsa, prototyyppinsä tai työkalunsa, ja autamme jokaista erikseen.",
+        "Jokainen opiskelija tai tiimi tekee oman sovelluksensa ensimmäisen version, ja autamme jokaista erikseen.",
       faqTitle: "Kysymyksiä vibe codingista ja työpajasta",
       faq: [
         shared.fi.whatIs as unknown as [string, string],
         [
           "Miksi opiskelijan kannattaa opetella vibe codingia?",
-          "Vibe codingin avulla opiskelija voi tehdä ideoistaan toimivia sivustoja ja sovelluksia jo opintojen aikana, kauan ennen kuin osaisi koodata ne itse. Hän voi tehdä portfoliotöitä, prototyyppejä kurssiprojekteihin ja työkaluja omiin opintoihinsa. Tekoälytyökalut ovat tulossa osaksi arkista työtä useimmilla aloilla, ja työpajassa opiskelijat pääsevät harjoittelemaan yhden käyttöä käytännössä.",
+          "Vibe codingin avulla opiskelija voi tehdä ideastaan toimivan sovelluksen tunneissa eikä kuukausissa. Liiketalouden opiskelijat voivat tehdä startup-ideansa MVP:n odottamatta kehittäjää. IT-opiskelijat voivat testata ideaa oikeilla käyttäjillä ennen kuin käyttävät viikkoja sen koodaamiseen. Tekoälytyökalut ovat tulossa osaksi arkista työtä useimmilla aloilla, ja työpajassa opiskelijat pääsevät harjoittelemaan yhden käyttöä käytännössä.",
         ],
         [
           "Tarvitsevatko opiskelijat koodauskokemusta?",
-          "Eivät tarvitse. Opiskelijat kertovat tavallisella kielellä, mitä haluavat, ja Lovable kirjoittaa koodin. Työpaja sopii minkä tahansa alan opiskelijoille, liiketaloudesta ja muotoilusta hoitotyöhön ja metsäalaan.",
+          "Eivät tarvitse. Opiskelijat kertovat tavallisella kielellä, mitä haluavat, ja Lovable kirjoittaa koodin. Myös koodata osaavat IT-opiskelijat hyötyvät: he voivat lukea Lovablen kirjoittaman koodin, siirtää sen GitHubiin ja jatkaa kehittämistä itse.",
         ],
         [
           "Kenelle vibe coding -työpaja sopii?",
-          "Työpajaan osallistuvat minkä tahansa alan opiskelijat, ja sen tilaa heidän ryhmälleen opettaja, koulutusohjelma tai korkeakoulun palvelut. Työpaja sopii yliopistojen, ammattikorkeakoulujen ja toisen asteen oppilaitosten kursseille, yrittäjyys- ja innovaatio-ohjelmiin sekä urapalveluihin.",
+          "Työpaja on suunniteltu liiketalouden ja IT-alan opiskelijoille sekä kaikille opiskelijatiimeille, joilla on sovellusidea. Sen tilaa ryhmälle opettaja, koulutusohjelma, yrittäjyysohjelma tai korkeakoulun startup-palvelut. Työpaja sopii yliopistojen ja ammattikorkeakoulujen kursseille sekä startup- ja innovaatio-ohjelmiin.",
         ],
         [
           "Miten työpaja eroaa tekoälykoulutuksesta tai webinaarista?",
-          "ShadowStackin vibe coding -työpajassa opiskelijat tekevät omaa projektiaan 55 minuuttia 90 minuutista. Räätälöimme esimerkit heidän alalleen ja autamme jokaista erikseen. Jokainen julkaisee sivustonsa tai sovelluksensa ennen kuin työpaja päättyy.",
+          "ShadowStackin vibe coding -työpajassa opiskelijat tekevät omaa sovellustaan 55 minuuttia 90 minuutista. Räätälöimme esimerkit heidän alalleen ja autamme jokaista opiskelijaa tai tiimiä erikseen. Jokainen julkaisee sovelluksensa ennen kuin työpaja päättyy, ja se toimii sekä puhelimella että tietokoneella.",
         ],
         [
           "Mitä työpajassa ehtii tehdä 90 minuutissa?",
-          "Jokainen opiskelija tekee yhden pienen verkkosivuston tai verkkosovelluksen ja julkaisee sen. Muotoilun opiskelija voi tehdä esimerkiksi portfoliosivuston parhaista töistään. Kurssitiimi voi tehdä ensimmäisen version suunnittelemastaan sovelluksesta ja näyttää sen loppuesityksessä. Lopuksi kerromme, miten työtä voi jatkaa, ja lähetämme promptit ja materiaalit jälkikäteen.",
+          "Jokainen opiskelija tai tiimi tekee yhden sovelluksen ensimmäisen version ja julkaisee sen verkkoon linkillä, jonka voi jakaa. Opiskelijoiden startup voi tehdä MVP:n, jota ensimmäiset käyttäjät pääsevät kokeilemaan. Kurssitiimi voi tehdä suunnittelemansa sovelluksen ja esitellä sen puhelimella loppuesityksessä. Lopuksi kerromme, miten työtä voi jatkaa, ja lähetämme promptit ja materiaalit jälkikäteen.",
         ],
         [
           "Voiko työpajan liittää osaksi kurssia?",
-          "Voi. Työpaja sopii kurssiin yhdeksi 90 minuutin kerraksi. Se toimii hyvin projektikurssin alussa, jolloin opiskelijat voivat tehdä prototyyppinsä itse. Jos kurssilla on useita ryhmiä tai työpaja tilataan useammalle kurssille, kolmen työpajan paketti on edullisempi työpajaa kohden.",
+          "Voi. Työpaja sopii kurssiin yhdeksi 90 minuutin kerraksi. Se toimii hyvin projekti- tai startup-kurssin alussa: tiimit tekevät ensimmäisen version heti ja käyttävät loppukurssin sen testaamiseen ja parantamiseen. Jos kurssilla on useita ryhmiä tai työpaja tilataan useammalle kurssille, kolmen työpajan paketti on edullisempi työpajaa kohden.",
         ],
-        shared.fi.price("opiskelijoidesi alalle räätälöidyt esimerkit"),
+        shared.fi.price("opiskelijoidesi alalle räätälöidyt esimerkkisovellukset"),
         shared.fi.format as unknown as [string, string],
         shared.fi.hosts as unknown as [string, string],
         [
@@ -382,12 +386,12 @@ const pages: Record<Lang, PageCopy[]> = {
       ],
       booking: {
         title: "Varaa vibe coding -työpaja opiskelijoillesi",
-        buildPrompt: "Mitä opiskelijasi haluaisivat tehdä?",
+        buildPrompt: "Millaisia sovelluksia tai MVP:itä opiskelijasi haluaisivat tehdä?",
         firstQuestion: {
           _key: "question1",
           _type: "selectQuestion",
-          label: "Opintojen taso",
-          options: ["Toinen aste", "Ammattikorkeakoulu", "Yliopisto", "Sekaryhmä"],
+          label: "Opiskelijoiden ala",
+          options: ["Liiketalous", "IT", "Liiketalous ja IT", "Muu ala"],
         },
       },
     },
@@ -558,6 +562,7 @@ async function main() {
     if (!base) throw new Error(`Base page ${BASE_SLUGS[lang]} not found.`);
 
     for (const copy of pages[lang]) {
+      if (only && !copy.id.includes(`-${only}-`)) continue;
       const taken = await client.fetch<string | null>(
         `*[_type == "segmentPage" && slug.current == $slug && !(_id in [$id, $draft])][0]._id`,
         { slug: copy.slug, id: copy.id, draft: `drafts.${copy.id}` },
