@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { PricingCard } from "@/components/landing/pricing-card";
+import { segmentPath } from "@/lib/landing/paths";
 import { HostsByline } from "@/components/landing/hosts";
 import type { SegmentPage } from "@/sanity/lib/queries";
 
@@ -41,6 +42,8 @@ export function LandingHero({ page }: { page: SegmentPage }) {
         <PricingCard
           pricing={page.pricing}
           language={page.language}
+          segment={page.segment}
+          pagePath={segmentPath(page.language, page.slug)}
           footer={<HostsByline page={page} />}
         />
       </div>
